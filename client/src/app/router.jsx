@@ -3,6 +3,10 @@ import { ErrorScreen } from '../components/StatusScreen.jsx';
 import { SignedInOnly, SignedOutOnly } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { RegisterPage } from '../features/auth/RegisterPage.jsx';
+import { GoalsPage } from '../features/tasks/GoalsPage.jsx';
+import { HabitsPage } from '../features/tasks/HabitsPage.jsx';
+import { TasksLayout } from '../features/tasks/TasksLayout.jsx';
+import { TasksPage } from '../features/tasks/TasksPage.jsx';
 import { AreaPlaceholder } from './AreaPlaceholder.jsx';
 import { areas } from './areas.js';
 import { Layout } from './Layout.jsx';
@@ -46,10 +50,20 @@ export const router = createBrowserRouter([
         children: [
           {
             element: <Layout />,
-            children: areas.map((area) => ({
-              path: area.path,
-              element: <AreaPlaceholder area={area} />,
-            })),
+            children: [
+              {
+                path: '/tasks',
+                element: <TasksLayout />,
+                children: [
+                  { index: true, element: <TasksPage /> },
+                  { path: 'habits', element: <HabitsPage /> },
+                  { path: 'goals', element: <GoalsPage /> },
+                ],
+              },
+              ...areas
+                .filter((area) => area.empty)
+                .map((area) => ({ path: area.path, element: <AreaPlaceholder area={area} /> })),
+            ],
           },
         ],
       },

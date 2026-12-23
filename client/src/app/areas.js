@@ -9,18 +9,14 @@ export const areas = [
     text: 'text-area-core',
     bar: 'bg-area-core',
     emptyTitle: 'Your day will come together here',
-    empty: 'Tasks, habits and goal progress will appear once those modules are ready.',
+    empty: 'The dashboard is the next thing to be built. Until then, plan your day under Tasks.',
   },
   {
     path: '/tasks',
     label: 'Tasks',
-    pageTitle: 'Tasks and habits',
     icon: ListChecks,
     text: 'text-area-tasks',
     bar: 'bg-area-tasks',
-    emptyTitle: 'Tasks and habits are next',
-    empty:
-      'Plan your days, build routines and work towards goals. This is the next module to be built.',
   },
   {
     path: '/learning',

@@ -1,11 +1,11 @@
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
+import { FormError } from '../../components/FormError.jsx';
 import { Logo } from '../../components/Logo.jsx';
 
 /** Page frame and form behaviour shared by login and registration. */
 export function AuthForm({ title, description, submitLabel, mutation, footer, children }) {
   const { error, isPending, mutate } = mutation;
-  const hasFieldErrors = error && Object.keys(error.fields).length > 0;
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -24,11 +24,7 @@ export function AuthForm({ title, description, submitLabel, mutation, footer, ch
           <p className="mt-1 text-muted">{description}</p>
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
             {children(error?.fields ?? {})}
-            {error && !hasFieldErrors && (
-              <p role="alert" className="text-danger">
-                {error.message}
-              </p>
-            )}
+            <FormError error={error} />
             <Button type="submit" disabled={isPending} className="w-full">
               {isPending ? 'One moment…' : submitLabel}
             </Button>

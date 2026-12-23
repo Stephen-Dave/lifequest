@@ -3,7 +3,11 @@ import express from 'express';
 import session from 'express-session';
 import helmet from 'helmet';
 import { handleErrors, notFound } from './middleware/errors.js';
+import { requireUser } from './middleware/requireUser.js';
 import { authRoutes } from './modules/auth/routes.js';
+import { goalsRoutes } from './modules/goals/routes.js';
+import { habitsRoutes } from './modules/habits/routes.js';
+import { tasksRoutes } from './modules/tasks/routes.js';
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
 
@@ -44,6 +48,10 @@ export function createApp({ config, mongoClient, maxFailedAttempts }) {
       maxFailedAttempts,
     }),
   );
+
+  app.use('/api/tasks', requireUser, tasksRoutes());
+  app.use('/api/habits', requireUser, habitsRoutes());
+  app.use('/api/goals', requireUser, goalsRoutes());
 
   app.use(notFound);
   app.use(handleErrors);
