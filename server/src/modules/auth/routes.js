@@ -1,0 +1,56 @@
+import { promisify } from 'node:util';
+import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { HttpError } from '../../middleware/errors.js';
+import { requireUser } from '../../middleware/requireUser.js';
+import { validateBody } from '../../middleware/validate.js';
+import { loginSchema, registerSchema } from './schemas.js';
+import { checkLogin, getUser, registerUser } from './service.js';
+
+/** Starts a new session, so an ID known before sign-in cannot be reused after it. */
+async function startSession(req, userId) {
+  await promisify(req.session.regenerate).call(req.session);
+  req.session.userId = userId;
+  await promisify(req.session.save).call(req.session);
+}
+
+export function authRoutes({ allowRegistration, sessionCookie, maxFailedAttempts = 10 }) {
+  const router = Router();
+
+  // Successful requests do not count, so normal use is never blocked.
+  const limitAttempts = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: maxFailedAttempts,
+    skipSuccessfulRequests: true,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: () => {
+      throw new HttpError(429, 'Too many attempts. Please wait 15 minutes and try again.');
+    },
+  });
+
+  router.post('/auth/register', limitAttempts, validateBody(registerSchema), async (req, res) => {
+    if (!allowRegistration) throw new HttpError(403, 'New accounts are turned off.');
+    const user = await registerUser(req.body);
+    await startSession(req, user.id);
+    res.status(201).json(user);
+  });
+
+  router.post('/auth/login', limitAttempts, validateBody(loginSchema), async (req, res) => {
+    const user = await checkLogin(req.body);
+    await startSession(req, user.id);
+    res.json(user);
+  });
+
+  router.post('/auth/logout', async (req, res) => {
+    await promisify(req.session.destroy).call(req.session);
+    const { name, ...options } = sessionCookie;
+    res.clearCookie(name, options).status(204).end();
+  });
+
+  router.get('/me', requireUser, async (req, res) => {
+    res.json(await getUser(req.userId));
+  });
+
+  return router;
+}

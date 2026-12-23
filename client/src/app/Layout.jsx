@@ -1,0 +1,134 @@
+import { Menu, X } from 'lucide-react';
+import { useRef } from 'react';
+import { NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { Logo } from '../components/Logo.jsx';
+import { AccountControls } from './AccountControls.jsx';
+import { areas } from './areas.js';
+
+const onPhoneBar = areas.slice(0, 4);
+const inPhoneMenu = areas.slice(4);
+
+function SideLink({ area, onClick }) {
+  const Icon = area.icon;
+  return (
+    <NavLink
+      to={area.path}
+      end={area.path === '/'}
+      onClick={onClick}
+      className={({ isActive }) =>
+        `flex min-h-11 items-center gap-3 rounded-control px-3 transition-colors ${
+          isActive ? 'bg-raised font-semibold' : 'text-muted hover:bg-raised hover:text-ink'
+        }`
+      }
+    >
+      <Icon aria-hidden className={`size-5 ${area.text}`} />
+      {area.label}
+    </NavLink>
+  );
+}
+
+function PhoneBar() {
+  const menu = useRef(null);
+  const closeMenu = () => menu.current.close();
+  const item = 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs';
+
+  return (
+    <>
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        {onPhoneBar.map((area) => (
+          <NavLink
+            key={area.path}
+            to={area.path}
+            end={area.path === '/'}
+            className={({ isActive }) =>
+              `${item} relative ${isActive ? 'font-semibold' : 'text-muted'}`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <span className={`absolute top-0 h-0.5 w-10 rounded-full ${area.bar}`} />
+                )}
+                <area.icon aria-hidden className={`size-5 ${isActive ? area.text : ''}`} />
+                {area.label}
+              </>
+            )}
+          </NavLink>
+        ))}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          className={`${item} text-muted`}
+          onClick={() => menu.current.showModal()}
+        >
+          <Menu aria-hidden className="size-5" />
+          More
+        </button>
+      </nav>
+
+      <dialog
+        ref={menu}
+        aria-label="More"
+        // A click on the dialog element itself is a click on the backdrop.
+        onClick={(event) => event.target === menu.current && closeMenu()}
+        className="mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-card bg-surface text-ink backdrop:bg-black/50 lg:hidden"
+      >
+        <div className="p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="pl-3 text-lg font-semibold">More</h2>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={closeMenu}
+              className="grid size-11 place-items-center rounded-control hover:bg-raised"
+            >
+              <X aria-hidden className="size-5" />
+            </button>
+          </div>
+          {inPhoneMenu.map((area) => (
+            <SideLink key={area.path} area={area} onClick={closeMenu} />
+          ))}
+          <div className="mt-4 border-t border-line pt-4">
+            <AccountControls name="phone-theme" />
+          </div>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+export function Layout() {
+  return (
+    <div className="lg:grid lg:grid-cols-[16rem_1fr]">
+      <a
+        href="#content"
+        className="sr-only z-20 rounded-control bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line bg-surface p-4 lg:flex">
+        <div className="px-2 pt-2 pb-6">
+          <Logo />
+        </div>
+        <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
+          {areas.map((area) => (
+            <SideLink key={area.path} area={area} />
+          ))}
+        </nav>
+        <AccountControls name="sidebar-theme" />
+      </aside>
+      <main
+        id="content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-6xl p-4 pb-24 outline-none sm:p-8 sm:pb-28 lg:p-10"
+      >
+        <Outlet />
+      </main>
+      <PhoneBar />
+      <ScrollRestoration />
+    </div>
+  );
+}

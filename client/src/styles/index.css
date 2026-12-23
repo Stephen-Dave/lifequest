@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+
+/* Dark applies when chosen, or when the device asks for it and light was not chosen. */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #f3f6f5;
+  --surface: #ffffff;
+  --raised: #e8eeec;
+  --line: #d9e2df;
+  --control-line: #7d8e8a;
+  --ink: #14211f;
+  --muted: #566663;
+  --primary: #0b6b5a;
+  --primary-hover: #095748;
+  --on-primary: #ffffff;
+  --danger: #b3261e;
+  --area-core: #0f8a74;
+  --area-tasks: #4a5bd4;
+  --area-finance: #b7740f;
+  --area-learning: #8b4bb8;
+  --area-lifestyle: #d1495b;
+
+  @variant dark {
+    color-scheme: dark;
+    --canvas: #0f1615;
+    --surface: #182120;
+    --raised: #22302d;
+    --line: #2b3835;
+    --control-line: #71827e;
+    --ink: #e8efed;
+    --muted: #9db0ac;
+    --primary: #4cc2a6;
+    --primary-hover: #6bd3ba;
+    --on-primary: #0f1615;
+    --danger: #ff9c92;
+    --area-core: #24a088;
+    --area-tasks: #7384ee;
+    --area-finance: #c2842a;
+    --area-learning: #ac72d8;
+    --area-lifestyle: #e0657a;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', var(--font-sans);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-control-line: var(--control-line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-danger: var(--danger);
+  --color-area-core: var(--area-core);
+  --color-area-tasks: var(--area-tasks);
+  --color-area-finance: var(--area-finance);
+  --color-area-learning: var(--area-learning);
+  --color-area-lifestyle: var(--area-lifestyle);
+  --radius-control: 8px;
+  --radius-card: 16px;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-display text-balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
