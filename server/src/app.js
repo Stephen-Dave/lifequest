@@ -1,0 +1,51 @@
+import MongoStore from 'connect-mongo';
+import express from 'express';
+import session from 'express-session';
+import helmet from 'helmet';
+import { handleErrors, notFound } from './middleware/errors.js';
+import { authRoutes } from './modules/auth/routes.js';
+
+const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+
+/** Builds the API. Expects Mongoose to be connected, and shares its connection for sessions. */
+export function createApp({ config, mongoClient, maxFailedAttempts }) {
+  const app = express();
+  const { name, ...cookie } = {
+    name: 'lifequest.sid',
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: config.isProduction,
+    path: '/',
+    maxAge: THIRTY_DAYS,
+  };
+
+  // Hosting puts one proxy in front of the app. Secure cookies and rate limits rely on this.
+  if (config.isProduction) app.set('trust proxy', 1);
+
+  app.use(helmet());
+  app.use(express.json({ limit: '100kb' }));
+  app.use(
+    session({
+      name,
+      cookie,
+      secret: config.sessionSecret,
+      store: MongoStore.create({ client: mongoClient, stringify: false }),
+      resave: false,
+      saveUninitialized: false,
+      rolling: true,
+    }),
+  );
+
+  app.use(
+    '/api',
+    authRoutes({
+      allowRegistration: config.allowRegistration,
+      sessionCookie: { name, ...cookie },
+      maxFailedAttempts,
+    }),
+  );
+
+  app.use(notFound);
+  app.use(handleErrors);
+  return app;
+}
