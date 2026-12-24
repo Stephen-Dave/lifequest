@@ -1,6 +1,6 @@
 import { promisify } from 'node:util';
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { HttpError } from '../../middleware/errors.js';
 import { requireUser } from '../../middleware/requireUser.js';
 import { validateBody } from '../../middleware/validate.js';
@@ -15,7 +15,12 @@ async function startSession(req, userId) {
   await promisify(req.session.save).call(req.session);
 }
 
-export function authRoutes({ allowRegistration, sessionCookie, maxFailedAttempts = 10 }) {
+export function authRoutes({
+  allowRegistration,
+  sessionCookie,
+  maxFailedAttempts = 10,
+  clientIpHeader,
+}) {
   const router = Router();
 
   // Successful requests do not count, so normal use is never blocked.
@@ -23,6 +28,8 @@ export function authRoutes({ allowRegistration, sessionCookie, maxFailedAttempts
     windowMs: 15 * 60 * 1000,
     limit: maxFailedAttempts,
     skipSuccessfulRequests: true,
+    // Behind several proxies, `req.ip` can be one of them. The host's own header names the visitor.
+    keyGenerator: (req) => ipKeyGenerator((clientIpHeader && req.get(clientIpHeader)) || req.ip),
     standardHeaders: true,
     legacyHeaders: false,
     handler: () => {

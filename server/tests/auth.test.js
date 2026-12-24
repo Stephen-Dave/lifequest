@@ -38,6 +38,7 @@ describe('register', () => {
       id: expect.any(String),
       name: person.name,
       email: person.email,
+      avatar: null,
       startingBalance: 0,
     });
     await agent.get('/api/me').expect(200);
@@ -201,5 +202,24 @@ describe('errors', () => {
       .expect(400);
     expect(missing.body.error.message).toBeTruthy();
     expect(broken.body.error.message).toBeTruthy();
+  });
+});
+
+describe('limit on attempts by address', () => {
+  const wrong = { email: person.email, password: 'wrong password' };
+  const tryFrom = (app, address) =>
+    request(app).post('/api/auth/login').set('CF-Connecting-IP', address).send(wrong);
+
+  it("counts by the visitor's address when the host passes it on", async () => {
+    const app = makeApp({ maxFailedAttempts: 1, config: { clientIpHeader: 'cf-connecting-ip' } });
+    await tryFrom(app, '203.0.113.1').expect(401);
+    await tryFrom(app, '203.0.113.1').expect(429);
+    await tryFrom(app, '203.0.113.2').expect(401);
+  });
+
+  it('ignores such a header unless the host is known to set it', async () => {
+    const app = makeApp({ maxFailedAttempts: 1 });
+    await tryFrom(app, '203.0.113.1').expect(401);
+    await tryFrom(app, '203.0.113.2').expect(429);
   });
 });

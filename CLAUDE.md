@@ -7,7 +7,7 @@ Build a working MVP first, then improve it. Choose the simplest thing that works
 
 ## Status
 
-Current phase: 8 (update when a phase is approved)
+Current phase: 9 (update when a phase is approved)
 1 Foundation and sign-in, 2 Tasks/habits/goals, 3 Dashboard, 4 Learning,
 5 Finance, 6 Lifestyle, Entertainment and Settings, 7 Analytics, 8 Circle,
 9 Polish and deployment
@@ -37,7 +37,7 @@ JavaScript (ES modules), Node 26 (minimum 22.24)
 - `npm run dev`: client on port 5173, API on port 4000
 - `npm run lint`, `npm run format`, `npm run format:check`
 - `npm test`: needs MongoDB running
-- `npm run build`
+- `npm run build`, then `npm start` with `NODE_ENV=production` serves the built app
 - `npm run reset-password -- someone@example.com`
 
 ## Structure
@@ -97,6 +97,12 @@ transfers, automatic imports, or storage of account or card details.
 - Support light, dark, keyboard and phone widths.
 - Every page has loading, empty and error states.
 - Missed days are neutral, never red.
+
+## Hosting
+
+- Render runs the app from `render.yaml`, and MongoDB Atlas holds the data.
+  The steps are in `docs/deploy.md`.
+- Secrets are entered on those sites, never in a file here.
 
 ## Before finishing
 

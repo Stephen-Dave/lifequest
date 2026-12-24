@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
 import { HttpError } from '../../middleware/errors.js';
-import { listNames } from '../auth/service.js';
+import { listPeople } from '../auth/service.js';
 import { cleanJpeg } from './jpeg.js';
 import { Friendship, Invite, Message, Picture, Share } from './models.js';
 import { KINDS, listShareable } from './shareable.js';
@@ -60,8 +60,8 @@ async function readInvite(userId, token) {
 
 export async function getInvite(userId, token) {
   const { invite, existing } = await readInvite(userId, token);
-  const names = await listNames([invite.userId]);
-  return { name: names.get(String(invite.userId)), friendId: existing?.id ?? null };
+  const people = await listPeople([invite.userId]);
+  return { ...people.get(String(invite.userId)), friendId: existing?.id ?? null };
 }
 
 /** Connects two people. Nothing is shared until one of them chooses to. */
@@ -99,11 +99,11 @@ export async function getCircle(userId) {
     Friendship.find({ people: userId }),
     Invite.countDocuments(openInvites({ userId })),
   ]);
-  const names = await listNames(friendships.map((each) => otherPerson(each, userId)));
+  const people = await listPeople(friendships.map((each) => otherPerson(each, userId)));
   const friends = await Promise.all(
     friendships.map(async (friendship) => ({
       id: friendship.id,
-      name: names.get(String(otherPerson(friendship, userId))),
+      ...people.get(String(otherPerson(friendship, userId))),
       unread: await countUnread(friendship, userId),
     })),
   );

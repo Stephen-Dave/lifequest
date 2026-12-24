@@ -1,3 +1,4 @@
+import { DateField } from '../../components/DateField.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
 import { useDeleteTask, useGoals, useSaveTask } from './queries.js';
@@ -20,7 +21,7 @@ export function TaskDialog({ task, today, onClose, onSaved }) {
       readForm={readForm}
       onClose={onClose}
       onSaved={onSaved}
-      removal={task && { mutation: remove }}
+      removal={task && { mutation: remove, warning: 'Delete this task? This cannot be undone.' }}
     >
       {(errors) => (
         <>
@@ -32,10 +33,10 @@ export function TaskDialog({ task, today, onClose, onSaved }) {
             error={errors.title}
           />
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field
+            <DateField
               label="Due date"
               name="dueDate"
-              type="date"
+              isOptional
               defaultValue={task ? (task.dueDate ?? '') : today}
               error={errors.dueDate}
             />

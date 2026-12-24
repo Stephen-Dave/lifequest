@@ -1,5 +1,5 @@
 import { Moon } from 'lucide-react';
-import { Field } from '../../components/Field.jsx';
+import { TimeField } from '../../components/TimeField.jsx';
 import { formatMinutes, minutesBetween } from '../../lib/minutes.js';
 
 /** When someone slept and woke, and how long that was. `earlier` is sleep recorded in hours. */
@@ -8,18 +8,18 @@ export function SleepTimes({ bedTime, wakeTime, earlier, onChange, errors }) {
   return (
     <div>
       <div className="grid grid-cols-2 gap-4">
-        <Field
+        <TimeField
           label="Went to sleep"
-          type="time"
-          value={bedTime ?? ''}
-          onChange={(event) => onChange({ bedTime: event.target.value || null })}
+          value={bedTime}
+          start="22:00"
+          onChange={(time) => onChange({ bedTime: time })}
           error={errors.bedTime}
         />
-        <Field
+        <TimeField
           label="Woke up"
-          type="time"
-          value={wakeTime ?? ''}
-          onChange={(event) => onChange({ wakeTime: event.target.value || null })}
+          value={wakeTime}
+          start="06:00"
+          onChange={(time) => onChange({ wakeTime: time })}
           error={errors.wakeTime}
         />
       </div>

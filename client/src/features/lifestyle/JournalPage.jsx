@@ -1,6 +1,7 @@
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { Card } from '../../components/Card.jsx';
+import { DateField } from '../../components/DateField.jsx';
 import { Field } from '../../components/Field.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { PeriodNav } from '../../components/PeriodNav.jsx';
@@ -37,10 +38,10 @@ function EntryForm({ entry, date, onDone }) {
             defaultValue={entry?.title}
             error={errors.title}
           />
-          <Field
+          <DateField
             label="Date"
             name="date"
-            type="date"
+
             defaultValue={entry?.date ?? date}
             error={errors.date}
           />

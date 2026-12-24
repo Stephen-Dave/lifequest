@@ -1,5 +1,6 @@
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Download, Monitor, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
+import { Avatar, avatars } from '../../components/Avatar.jsx';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { Field } from '../../components/Field.jsx';
@@ -49,6 +50,40 @@ function ThemeChoice() {
         </label>
       ))}
     </fieldset>
+  );
+}
+
+/** Saves as soon as one is chosen. */
+function AvatarChoice({ user }) {
+  const { mutate, isPending, variables, error } = useSaveProfile();
+  const chosen = isPending ? variables.avatar : user.avatar;
+  return (
+    <>
+      <fieldset className="mb-6">
+        <legend className="mb-1.5 text-sm font-semibold">Profile picture</legend>
+        <div className="flex flex-wrap gap-2">
+          {[{ id: null, label: 'First letter of your name' }, ...avatars].map(({ id, label }) => (
+            <label
+              key={label}
+              title={label}
+              className="cursor-pointer rounded-full border-3 border-transparent p-0.5 transition-colors hover:border-line has-checked:border-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+            >
+              <input
+                type="radio"
+                name="avatar"
+                aria-label={label}
+                checked={chosen === id}
+                onChange={() => mutate({ avatar: id })}
+                className="sr-only"
+              />
+              <Avatar name={user.name} avatar={id} size="size-14" />
+            </label>
+          ))}
+        </div>
+        <p className="mt-1.5 text-sm text-muted">Friends in your Circle see it too.</p>
+      </fieldset>
+      <FormError error={error} />
+    </>
   );
 }
 
@@ -140,6 +175,7 @@ export function GeneralPage() {
           <ThemeChoice />
         </Section>
         <Section title="Profile" description={`Signed in as ${user?.email}`}>
+          {user && <AvatarChoice user={user} />}
           <SettingsForm
             mutation={useSaveProfile()}
             readForm={(data) => ({ name: data.get('name') })}
@@ -159,6 +195,19 @@ export function GeneralPage() {
         </Section>
         <Section title="Password" description="Changing it signs out your other devices.">
           <PasswordForm />
+        </Section>
+        <Section
+          title="Your data"
+          description="A file with everything you have recorded, including your journal and money. Keep it somewhere private."
+        >
+          <a
+            href="/api/download"
+            download
+            className="inline-flex min-h-11 items-center gap-2 rounded-control border border-control-line px-4 font-semibold transition-colors hover:bg-raised"
+          >
+            <Download aria-hidden className="size-4" />
+            Download my data
+          </a>
         </Section>
       </div>
     </>

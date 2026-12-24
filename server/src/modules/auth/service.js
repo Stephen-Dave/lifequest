@@ -13,6 +13,7 @@ const toPublicUser = (user) => ({
   id: user.id,
   name: user.name,
   email: user.email,
+  avatar: user.avatar,
   startingBalance: user.startingBalance,
 });
 
@@ -45,10 +46,10 @@ async function findUser(userId) {
 
 export const getUser = async (userId) => toPublicUser(await findUser(userId));
 
-/** Only the names of some people, by their ID. */
-export async function listNames(userIds) {
-  const users = await User.find({ _id: mongoose.trusted({ $in: userIds }) }).select('name');
-  return new Map(users.map((user) => [user.id, user.name]));
+/** Only the names and pictures of some people, by their ID. */
+export async function listPeople(userIds) {
+  const users = await User.find({ _id: mongoose.trusted({ $in: userIds }) }).select('name avatar');
+  return new Map(users.map((user) => [user.id, { name: user.name, avatar: user.avatar }]));
 }
 
 export async function updateUser(userId, values) {

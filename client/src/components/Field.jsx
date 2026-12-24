@@ -8,8 +8,19 @@ const extraStyles = {
   textarea: 'block py-2',
 };
 
-/** A labelled input with an optional hint and error. `as` can be 'select' or 'textarea'. */
-export function Field({ as: Input = 'input', label, hint, error, className = '', ...props }) {
+/**
+ * A labelled input with an optional hint and error. `as` can be 'select' or 'textarea'.
+ * `action` is a button shown inside the box, at its end.
+ */
+export function Field({
+  as: Input = 'input',
+  label,
+  hint,
+  error,
+  action,
+  className = '',
+  ...props
+}) {
   const id = useId();
   const note = error ?? hint;
   return (
@@ -22,9 +33,10 @@ export function Field({ as: Input = 'input', label, hint, error, className = '',
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? `${id}-note` : undefined}
-          className={`min-h-11 w-full rounded-control border border-control-line bg-surface px-3 aria-invalid:border-danger ${extraStyles[Input] ?? ''}`}
+          className={`min-h-11 w-full rounded-control border border-control-line bg-surface px-3 aria-invalid:border-danger ${extraStyles[Input] ?? ''} ${action ? 'has-action pr-11' : ''}`}
           {...props}
         />
+        {action}
         {Input === 'select' && (
           <ChevronDown
             aria-hidden

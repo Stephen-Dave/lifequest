@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DurationField } from '../../components/DurationField.jsx';
+import { DateField } from '../../components/DateField.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
 import { describeProgress, measureOf, measures, statuses } from './kinds.js';
@@ -82,10 +83,10 @@ export function SessionDialog({ session, itemId: firstItemId, today, onClose }) 
               autoFocus={!session}
               error={errors.minutes}
             />
-            <Field
+            <DateField
               label="Date"
               name="date"
-              type="date"
+
               max={today}
               defaultValue={session?.date ?? today}
               error={errors.date}

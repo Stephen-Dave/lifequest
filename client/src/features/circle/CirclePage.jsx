@@ -1,21 +1,21 @@
 import { ChevronRight, UserPlus, UsersRound } from 'lucide-react';
 import { Link } from 'react-router';
+import { Avatar } from '../../components/Avatar.jsx';
 import { Button } from '../../components/Button.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { FormError } from '../../components/FormError.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { QueryStatus } from '../../components/QueryStatus.jsx';
-import { Initial } from './Initial.jsx';
 import { InviteDialog } from './InviteDialog.jsx';
 import { useCancelInvites, useCircle, useCreateInvite } from './queries.js';
 
-function FriendLink({ friend: { id, name, unread } }) {
+function FriendLink({ friend: { id, name, avatar, unread } }) {
   return (
     <Link
       to={`/circle/friends/${id}`}
       className="flex items-center gap-4 rounded-card border border-line bg-surface p-4 transition-colors hover:bg-raised"
     >
-      <Initial name={name} />
+      <Avatar name={name} avatar={avatar} />
       <span className="min-w-0 flex-1">
         <span className="block font-semibold wrap-anywhere">{name}</span>
         <span className={`text-sm ${unread ? 'font-semibold' : 'text-muted'}`}>
