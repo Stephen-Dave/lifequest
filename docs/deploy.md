@@ -57,6 +57,17 @@ Do this to keep what you have on your computer. Skip it to start fresh.
 2. If `ALLOW_REGISTRATION` is `true`, change it to `false` under **Environment** and save. Friends
    can still sign up with an invite link from your Circle.
 
+## 5. Put it on your phone
+
+Open your address on the phone and log in.
+
+- **Android:** in Chrome, open the menu and choose **Install app** or **Add to Home screen**.
+- **iPhone:** in Safari, tap **Share**, then **Add to Home Screen**. The app may ask you to log in
+  once more.
+
+It uses the same account and records as on your computer, so it needs an internet connection. To
+share it with a friend, send an invite from your Circle and let them do the same.
+
 ## Afterwards
 
 - **Updates:** merging to `main` on GitHub updates the app by itself.
