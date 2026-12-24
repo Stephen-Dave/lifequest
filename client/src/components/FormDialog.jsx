@@ -1,0 +1,53 @@
+import { X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Button } from './Button.jsx';
+import { FormError } from './FormError.jsx';
+
+/**
+ * A form in a dialog. Render it to open it, and stop rendering it in `onClose`.
+ * `children` receives the field errors. `readForm` turns FormData into the request body.
+ */
+export function FormDialog({ title, mutation, readForm, onClose, extraAction, children }) {
+  const dialog = useRef(null);
+  const { error, isPending, mutate } = mutation;
+
+  useEffect(() => {
+    dialog.current.showModal();
+  }, []);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!isPending) mutate(readForm(new FormData(event.currentTarget)), { onSuccess: onClose });
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={title}
+      onClose={onClose}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg rounded-card bg-surface text-ink backdrop:bg-black/50"
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-5 p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-xl font-semibold">{title}</h2>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => dialog.current.close()}
+            className="-mr-2 grid size-11 shrink-0 place-items-center rounded-control hover:bg-raised"
+          >
+            <X aria-hidden className="size-5" />
+          </button>
+        </div>
+        {children(error?.fields ?? {})}
+        <FormError error={error} />
+        <div className="flex flex-wrap justify-between gap-3">
+          <Button type="submit" disabled={isPending} className="order-last ml-auto">
+            {isPending ? 'Saving…' : 'Save'}
+          </Button>
+          {extraAction}
+        </div>
+      </form>
+    </dialog>
+  );
+}
