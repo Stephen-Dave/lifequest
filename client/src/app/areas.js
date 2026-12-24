@@ -36,8 +36,6 @@ export const areas = [
     icon: HeartPulse,
     text: 'text-area-lifestyle',
     bar: 'bg-area-lifestyle',
-    emptyTitle: 'Space to notice how you are doing',
-    empty: 'Sleep, movement, mood and journal entries will be kept here.',
   },
   {
     path: '/analytics',

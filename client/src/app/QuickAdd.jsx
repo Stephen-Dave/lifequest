@@ -1,6 +1,7 @@
-import { ListChecks, Repeat, Target, Wallet, X } from 'lucide-react';
+import { HeartPulse, ListChecks, Repeat, Target, Wallet, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { TransactionDialog } from '../features/finance/TransactionDialog.jsx';
+import { ActivityDialog } from '../features/lifestyle/ActivityDialog.jsx';
 import { GoalDialog } from '../features/tasks/GoalDialog.jsx';
 import { HabitDialog } from '../features/tasks/HabitDialog.jsx';
 import { TaskDialog } from '../features/tasks/TaskDialog.jsx';
@@ -34,6 +35,13 @@ const kinds = [
     icon: Wallet,
     colour: 'text-area-finance',
     Dialog: TransactionDialog,
+  },
+  {
+    name: 'Activity',
+    hint: 'Exercise or time for fun',
+    icon: HeartPulse,
+    colour: 'text-area-lifestyle',
+    Dialog: ActivityDialog,
   },
 ];
 

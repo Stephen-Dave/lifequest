@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router';
-import { formatMonth, shiftMonth, useToday } from '../../lib/dates.js';
+import { formatMonth, shiftMonth, useToday } from './dates.js';
 
 /** The month in the address, or this month, with the props that `PeriodNav` needs. */
 export function useMonth() {

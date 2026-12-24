@@ -17,6 +17,8 @@ import { TransactionDialog } from '../finance/TransactionDialog.jsx';
 import { ItemProgress } from '../learning/ItemProgress.jsx';
 import { SessionDialog } from '../learning/SessionDialog.jsx';
 import { showsProgress } from '../learning/kinds.js';
+import { useSaveDay } from '../lifestyle/queries.js';
+import { ScalePicker } from '../lifestyle/ScalePicker.jsx';
 import { GoalDialog } from '../tasks/GoalDialog.jsx';
 import { GoalProgress } from '../tasks/GoalProgress.jsx';
 import { HabitDialog } from '../tasks/HabitDialog.jsx';
@@ -139,6 +141,26 @@ function LearningCard({ learning, onLog }) {
   );
 }
 
+/** Mood and energy save as soon as they are tapped. The rest is on the Lifestyle page. */
+function CheckInCard({ checkIn }) {
+  const save = useSaveDay(checkIn.date);
+  const shown = save.isPending ? { ...checkIn, ...save.variables } : checkIn;
+  return (
+    <div className="space-y-4 px-2 py-3">
+      {['mood', 'energy'].map((scale) => (
+        <ScalePicker
+          key={scale}
+          scale={scale}
+          value={shown[scale]}
+          disabled={save.isPending}
+          onChange={(value) => save.mutate({ [scale]: value })}
+        />
+      ))}
+      <FormError error={save.error} />
+    </div>
+  );
+}
+
 function FinanceCard({ finance, onAdd }) {
   if (!finance.hasRecords && finance.startingBalance === 0) {
     return (
@@ -187,7 +209,7 @@ function Day({ data, today }) {
   // What is open in a dialog: { task }, or { add: 'task' | 'habit' | 'goal' | 'session' | 'transaction' }.
   const [open, setOpen] = useState({});
   const close = () => setOpen({});
-  const { tasks, habits, goals, learning, finance } = data;
+  const { tasks, habits, goals, learning, finance, checkIn } = data;
 
   const goalTitles = new Map(goals.map((goal) => [goal.id, goal.title]));
   const renderTask = (task) => (
@@ -225,6 +247,9 @@ function Day({ data, today }) {
               No habits are planned for today.
             </EmptyNote>
           )}
+        </Section>
+        <Section title="Check-in" to="/lifestyle">
+          <CheckInCard checkIn={checkIn} />
         </Section>
       </div>
 

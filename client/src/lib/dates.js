@@ -30,6 +30,11 @@ export const plusDays = (day, count) => format(addDays(parseISO(day), count), 'y
 /** Months are YYYY-MM. */
 export const shiftMonth = (month, count) =>
   format(addMonths(parseISO(`${month}-01`), count), 'yyyy-MM');
+/** The first and last days of a month. */
+export const monthRange = (month) => ({
+  from: `${month}-01`,
+  to: plusDays(`${shiftMonth(month, 1)}-01`, -1),
+});
 export const formatMonth = (month, pattern = 'MMMM yyyy') =>
   format(parseISO(`${month}-01`), pattern);
 

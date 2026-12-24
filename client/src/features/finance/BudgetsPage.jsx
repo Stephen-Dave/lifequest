@@ -12,7 +12,7 @@ import { formatMonth, shiftMonth } from '../../lib/dates.js';
 import { formatKsh } from '../../lib/money.js';
 import { BudgetDialog } from './BudgetDialog.jsx';
 import { useBudgets, useCategories, useCopyBudgets } from './queries.js';
-import { useMonth } from './useMonth.js';
+import { useMonth } from '../../lib/useMonth.js';
 
 function BudgetCard({ budget, onEdit }) {
   const { name, limit, spent, remaining } = budget;

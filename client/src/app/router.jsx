@@ -14,6 +14,10 @@ import { ItemPage } from '../features/learning/ItemPage.jsx';
 import { LearningLayout } from '../features/learning/LearningLayout.jsx';
 import { LibraryPage } from '../features/learning/LibraryPage.jsx';
 import { TimePage } from '../features/learning/TimePage.jsx';
+import { ActivitiesPage } from '../features/lifestyle/ActivitiesPage.jsx';
+import { CheckInPage } from '../features/lifestyle/CheckInPage.jsx';
+import { JournalPage } from '../features/lifestyle/JournalPage.jsx';
+import { LifestyleLayout } from '../features/lifestyle/LifestyleLayout.jsx';
 import { GoalsPage } from '../features/tasks/GoalsPage.jsx';
 import { HabitsPage } from '../features/tasks/HabitsPage.jsx';
 import { TasksLayout } from '../features/tasks/TasksLayout.jsx';
@@ -92,6 +96,15 @@ export const router = createBrowserRouter([
                 ],
               },
               { path: '/finance/categories', element: <CategoriesPage /> },
+              {
+                path: '/lifestyle',
+                element: <LifestyleLayout />,
+                children: [
+                  { index: true, element: <CheckInPage /> },
+                  { path: 'activities', element: <ActivitiesPage /> },
+                  { path: 'journal', element: <JournalPage /> },
+                ],
+              },
               ...areas
                 .filter((area) => area.empty)
                 .map((area) => ({ path: area.path, element: <AreaPlaceholder area={area} /> })),

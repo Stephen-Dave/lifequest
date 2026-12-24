@@ -11,7 +11,7 @@ import { useSummary, useTrends } from './queries.js';
 import { SpendingBars } from './SpendingBars.jsx';
 import { StartingBalanceDialog } from './StartingBalanceDialog.jsx';
 import { TransactionDialog } from './TransactionDialog.jsx';
-import { useMonth } from './useMonth.js';
+import { useMonth } from '../../lib/useMonth.js';
 
 // The chart library is large, so it loads only when this page is opened.
 const TrendChart = lazy(() => import('./TrendChart.jsx'));

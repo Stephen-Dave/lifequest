@@ -12,7 +12,7 @@ import { describeDay } from '../../lib/dates.js';
 import { formatKsh } from '../../lib/money.js';
 import { useCategories, useSavingsGoals, useTransactions } from './queries.js';
 import { TransactionDialog } from './TransactionDialog.jsx';
-import { useMonth } from './useMonth.js';
+import { useMonth } from '../../lib/useMonth.js';
 
 const typeNames = { income: 'Income', expense: 'Expense', saving: 'Savings' };
 
