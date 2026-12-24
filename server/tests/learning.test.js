@@ -27,7 +27,7 @@ describe('learning items', () => {
 
   it.each([
     ['title', { title: ' ' }],
-    ['type', { type: 'podcast' }],
+    ['type', { type: 'game' }],
     ['progress', { progress: 101 }],
     ['progress', { progress: 1.5 }],
   ])('rejects a bad %s', async (field, values) => {
@@ -60,6 +60,52 @@ describe('learning items', () => {
       minutes: 5,
       sessions: [{ itemTitle: 'Other' }],
     });
+  });
+});
+
+describe('progress', () => {
+  it('is worked out from pages or minutes', async () => {
+    const book = await addBook({ total: 300, completed: 100 });
+    expect(book).toMatchObject({ progress: 33, total: 300, completed: 100 });
+    const podcast = await add('items', { type: 'podcast', title: 'A show', total: 90 });
+    expect(podcast.progress).toBe(0);
+    const { body } = await people.one
+      .patch(`${url}/items/${podcast.id}`)
+      .send({ completed: 90 })
+      .expect(200);
+    expect(body.progress).toBe(100);
+  });
+
+  it('keeps a percentage entered by hand until there is a total', async () => {
+    const book = await addBook({ progress: 40 });
+    expect(book.progress).toBe(40);
+    const { body } = await people.one.patch(`${url}/items/${book.id}`).send({ total: 200 });
+    expect(body.progress).toBe(0);
+  });
+
+  it('cannot go past the end, even when only the total changes', async () => {
+    const book = await addBook({ total: 300, completed: 200 });
+    const res = await people.one.patch(`${url}/items/${book.id}`).send({ total: 100 }).expect(400);
+    expect(Object.keys(res.body.error.fields)).toEqual(['completed']);
+    expect(await get(`items/${book.id}`)).toMatchObject({ total: 300 });
+  });
+
+  it('can move on when time is logged, and saves neither if it is wrong', async () => {
+    const video = await add('items', { type: 'video', title: 'A talk', total: 60 });
+    const session = { itemId: video.id, date: wednesday, minutes: 30 };
+    await people.one
+      .post(`${url}/sessions`)
+      .send({ ...session, completed: 61 })
+      .expect(400);
+    expect(await get(`items/${video.id}`)).toMatchObject({ sessionCount: 0, status: 'planned' });
+    await add('sessions', { ...session, completed: 30 });
+    expect(await get(`items/${video.id}`)).toMatchObject({
+      progress: 50,
+      totalMinutes: 30,
+      status: 'active',
+    });
+    await add('sessions', session);
+    expect(await get(`items/${video.id}`)).toMatchObject({ progress: 50, totalMinutes: 60 });
   });
 });
 

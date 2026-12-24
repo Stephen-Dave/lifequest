@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export const ITEM_TYPES = ['book', 'article', 'course', 'skill', 'music'];
+export const ITEM_TYPES = ['book', 'article', 'podcast', 'video', 'course', 'skill', 'music'];
 export const ITEM_STATUSES = ['planned', 'active', 'done'];
 
 const itemSchema = new mongoose.Schema(
@@ -10,8 +10,11 @@ const itemSchema = new mongoose.Schema(
     title: { type: String, required: true },
     creator: { type: String, default: '' },
     status: { type: String, enum: ITEM_STATUSES, default: 'planned' },
-    // A percentage, or null when it is not tracked.
+    // A percentage entered by hand, or null. Not used once there is a total to work it out from.
     progress: { type: Number, default: null },
+    // Pages for a book, minutes for a podcast or video.
+    total: { type: Number, default: null },
+    completed: { type: Number, default: 0 },
     notes: [{ text: String, date: String }],
   },
   { timestamps: true },

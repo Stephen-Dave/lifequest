@@ -5,13 +5,31 @@ import { ITEM_TYPES, LearningItem, LearningSession } from './models.js';
 
 const noTime = { minutes: 0, count: 0, lastDate: null };
 
+/** A percentage worked out from the total if there is one, otherwise the one entered, or null. */
+export function itemProgress({ total, completed, progress }) {
+  return total ? Math.floor((completed / total) * 100) : progress;
+}
+
+/** Changes an item without saving it. Progress cannot go past the end. */
+function changeItem(item, values) {
+  item.set(values);
+  if (item.total && item.completed > item.total) {
+    throw new HttpError(400, 'Check the highlighted fields.', {
+      completed: 'This is more than the total.',
+    });
+  }
+  return item;
+}
+
 const toPublicItem = (item, time = noTime) => ({
   id: item.id,
   type: item.type,
   title: item.title,
   creator: item.creator,
   status: item.status,
-  progress: item.progress,
+  progress: itemProgress(item),
+  total: item.total,
+  completed: item.completed,
   noteCount: item.notes.length,
   sessionCount: time.count,
   totalMinutes: time.minutes,
@@ -92,12 +110,12 @@ export async function getItem(userId, id) {
 }
 
 export async function createItem(userId, values) {
-  return toPublicItem(await LearningItem.create({ ...values, userId }));
+  return toPublicItem(await changeItem(new LearningItem({ userId }), values).save());
 }
 
 export async function updateItem(userId, id, values) {
   const item = await findItem(userId, id);
-  await item.set(values).save();
+  await changeItem(item, values).save();
   return getItem(userId, id);
 }
 
@@ -146,11 +164,13 @@ async function requireItem(userId, itemId) {
   return item;
 }
 
-/** Records time. An item that was only planned becomes active. */
-export async function createSession(userId, values) {
+/** Records time, and how far the item has got if given. A planned item becomes active. */
+export async function createSession(userId, { completed = null, ...values }) {
   const item = await requireItem(userId, values.itemId);
+  if (completed !== null) changeItem(item, { completed });
+  if (item.status === 'planned') item.set({ status: 'active' });
   const session = await LearningSession.create({ ...values, userId });
-  if (item.status === 'planned') await item.set({ status: 'active' }).save();
+  await item.save();
   return toPublicSession(session);
 }
 

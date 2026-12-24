@@ -2,6 +2,12 @@ import { z } from 'zod';
 import { calendarDate } from '../../lib/dates.js';
 import { ITEM_STATUSES, ITEM_TYPES } from './models.js';
 
+const LARGEST = 100_000;
+const completed = z
+  .int('Enter a whole number.')
+  .min(0, 'Enter zero or more.')
+  .max(LARGEST, 'Enter a smaller number.');
+
 const itemFields = z.strictObject({
   type: z.enum(ITEM_TYPES),
   title: z.string().trim().min(1, 'Enter a title.').max(200, 'Use a shorter title.'),
@@ -13,6 +19,13 @@ const itemFields = z.strictObject({
     .max(100, 'Enter 0 to 100.')
     .nullable()
     .optional(),
+  total: z
+    .int('Enter a whole number.')
+    .min(1, 'Enter one or more.')
+    .max(LARGEST, 'Enter a smaller number.')
+    .nullable()
+    .optional(),
+  completed: completed.optional(),
 });
 export const createItemSchema = itemFields;
 export const updateItemSchema = itemFields.partial();
@@ -30,6 +43,7 @@ const sessionFields = z.strictObject({
     .max(1440, 'A day has 1,440 minutes.'),
   note: z.string().trim().max(1000, 'Use a shorter note.').optional(),
 });
-export const createSessionSchema = sessionFields;
+// `completed` also records how far the item has got.
+export const createSessionSchema = sessionFields.extend({ completed: completed.optional() });
 export const updateSessionSchema = sessionFields.partial();
 export const listSessionsSchema = z.strictObject({ week: calendarDate });

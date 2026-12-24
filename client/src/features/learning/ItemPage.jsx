@@ -5,13 +5,14 @@ import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { FormError } from '../../components/FormError.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
-import { ProgressBar } from '../../components/ProgressBar.jsx';
 import { QueryStatus } from '../../components/QueryStatus.jsx';
 import { describeDay, useToday } from '../../lib/dates.js';
 import { formatMinutes } from '../../lib/minutes.js';
 import { ItemDialog } from './ItemDialog.jsx';
+import { ItemProgress } from './ItemProgress.jsx';
 import { kinds, showsProgress, statuses } from './kinds.js';
 import { NoteDialog } from './NoteDialog.jsx';
+import { ProgressForm } from './ProgressForm.jsx';
 import { useItem, useSaveItem } from './queries.js';
 import { SessionDialog } from './SessionDialog.jsx';
 import { SessionList } from './SessionList.jsx';
@@ -19,6 +20,9 @@ import { SessionList } from './SessionList.jsx';
 function Overview({ item, onLog }) {
   const save = useSaveItem(item);
   const isActive = item.status === 'active';
+  const { measure } = kinds[item.type];
+  // Pages and time need a total first, which is set by editing the item.
+  const canUpdate = measure === 'percent' || (measure && item.total);
   const next = isActive ? ['done', 'Mark as finished'] : ['active', 'Start'];
   if (item.status === 'done') next[1] = 'Pick up again';
 
@@ -32,44 +36,30 @@ function Overview({ item, onLog }) {
       </p>
       {showsProgress(item) && (
         <div className="mt-5">
-          <ProgressBar
-            label={`Progress for ${item.title}`}
-            text="Progress"
-            value={item.progress}
-            barClass="bg-area-learning"
-          />
+          <ItemProgress item={item} />
         </div>
       )}
-      {isActive && kinds[item.type].finite && (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            const value = new FormData(event.currentTarget).get('progress');
-            save.mutate({ progress: value === '' ? null : Number(value) });
-          }}
-          className="mt-4 flex gap-2"
-        >
-          <input
-            // A saved change replaces what was typed.
-            key={item.progress}
-            name="progress"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={100}
-            placeholder="%"
-            aria-label="Progress, in percent"
-            defaultValue={item.progress ?? ''}
-            className="min-h-11 w-24 rounded-control border border-control-line bg-surface px-3"
-          />
-          <Button type="submit" variant="quiet" disabled={save.isPending}>
-            Update
-          </Button>
-        </form>
+      {isActive && canUpdate && (
+        // A saved change replaces what was typed.
+        <ProgressForm
+          key={`${item.completed}/${item.total}/${item.progress}`}
+          item={item}
+          save={save}
+        />
+      )}
+      {isActive && measure && !canUpdate && (
+        <p className="mt-4 text-sm text-muted">
+          Choose Edit to add the {measure === 'time' ? 'run time' : 'number of pages'}, and progress
+          is worked out for you.
+        </p>
       )}
       <FormError
-        error={save.error && { message: save.error.fields.progress ?? save.error.message }}
+        error={
+          save.error && {
+            message:
+              save.error.fields.progress ?? save.error.fields.completed ?? save.error.message,
+          }
+        }
       />
       <div className="mt-5 flex flex-wrap gap-3">
         <Button onClick={onLog}>Log time</Button>

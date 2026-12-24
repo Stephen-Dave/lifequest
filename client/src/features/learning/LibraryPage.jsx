@@ -60,7 +60,7 @@ export function LibraryPage() {
                 areaClass="text-area-learning"
                 title="What would you like to learn?"
               >
-                Add a book, an article, a course, a skill or some music to practise.
+                Add a book, a podcast, a video, a course, a skill or some music to practise.
               </EmptyState>
             );
           }

@@ -6,13 +6,13 @@ import { Card } from '../../components/Card.jsx';
 import { CheckCircle } from '../../components/CheckCircle.jsx';
 import { FormError } from '../../components/FormError.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
-import { ProgressBar } from '../../components/ProgressBar.jsx';
 import { QueryStatus } from '../../components/QueryStatus.jsx';
 import { WeekBars } from '../../components/WeekBars.jsx';
 import { api } from '../../lib/api.js';
 import { formatDay, useToday } from '../../lib/dates.js';
 import { formatMinutes } from '../../lib/minutes.js';
 import { useUser } from '../auth/queries.js';
+import { ItemProgress } from '../learning/ItemProgress.jsx';
 import { SessionDialog } from '../learning/SessionDialog.jsx';
 import { showsProgress } from '../learning/kinds.js';
 import { GoalDialog } from '../tasks/GoalDialog.jsx';
@@ -125,12 +125,7 @@ function LearningCard({ learning, onLog }) {
                 {item.title}
               </Link>
               {showsProgress(item) ? (
-                <ProgressBar
-                  label={`Progress for ${item.title}`}
-                  text={`${formatMinutes(item.totalMinutes)} so far`}
-                  value={item.progress}
-                  barClass="bg-area-learning"
-                />
+                <ItemProgress item={item} />
               ) : (
                 <p className="text-sm text-muted">{formatMinutes(item.totalMinutes)} so far</p>
               )}

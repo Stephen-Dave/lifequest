@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
-import { ProgressBar } from '../../components/ProgressBar.jsx';
 import { formatMinutes } from '../../lib/minutes.js';
+import { ItemProgress } from './ItemProgress.jsx';
 import { kinds, showsProgress } from './kinds.js';
 
 export function ItemCard({ item, onLog }) {
@@ -21,12 +21,7 @@ export function ItemCard({ item, onLog }) {
       {item.creator && <p className="text-muted wrap-anywhere">{item.creator}</p>}
       {showsProgress(item) && (
         <div className="mt-4">
-          <ProgressBar
-            label={`Progress for ${item.title}`}
-            text="Progress"
-            value={item.progress}
-            barClass="bg-area-learning"
-          />
+          <ItemProgress item={item} />
         </div>
       )}
       <div className="mt-auto flex items-center justify-between gap-3 pt-4">
