@@ -1,3 +1,4 @@
+import { DateField } from '../../components/DateField.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
 import { useDeleteActivity, useSaveActivity } from './queries.js';
@@ -52,10 +53,10 @@ export function ActivityDialog({ activity, today, onClose, onSaved }) {
               defaultValue={activity?.minutes}
               error={errors.minutes}
             />
-            <Field
+            <DateField
               label="Date"
               name="date"
-              type="date"
+
               defaultValue={activity?.date ?? today}
               error={errors.date}
             />

@@ -233,16 +233,16 @@
   }
 }
 
-/* The time picker has its own button, so the browser's is hidden. */
+/* The time and date pickers have their own button, so the browser's is hidden. */
 @layer components {
   .has-action::-webkit-calendar-picker-indicator {
     display: none;
   }
-  .time-panel {
-    animation: time-panel 120ms ease-out;
+  .picker-panel {
+    animation: picker-panel 120ms ease-out;
   }
 }
-@keyframes time-panel {
+@keyframes picker-panel {
   from {
     opacity: 0;
   }

@@ -1,5 +1,6 @@
 import { Archive } from 'lucide-react';
 import { Button } from '../../components/Button.jsx';
+import { DateField } from '../../components/DateField.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
 import { FormError } from '../../components/FormError.jsx';
@@ -46,10 +47,10 @@ export function SavingsGoalDialog({ goal, onClose }) {
           />
           <div className="grid gap-5 sm:grid-cols-2">
             <AmountField label="Target" name="target" cents={goal?.target} error={errors.target} />
-            <Field
+            <DateField
               label="Target date (optional)"
               name="targetDate"
-              type="date"
+              isOptional
               defaultValue={goal?.targetDate ?? ''}
               error={errors.targetDate}
             />

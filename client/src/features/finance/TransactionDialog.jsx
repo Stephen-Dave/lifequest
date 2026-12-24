@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DateField } from '../../components/DateField.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
 import { readKsh } from '../../lib/money.js';
@@ -117,10 +118,10 @@ export function TransactionDialog({
               autoFocus={!transaction}
               error={errors.amount}
             />
-            <Field
+            <DateField
               label="Date"
               name="date"
-              type="date"
+
               defaultValue={transaction?.date ?? today}
               error={errors.date}
             />

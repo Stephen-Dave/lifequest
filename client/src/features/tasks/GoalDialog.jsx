@@ -1,6 +1,7 @@
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../../components/Button.jsx';
+import { DateField } from '../../components/DateField.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
 import { useDeleteGoal, useSaveGoal } from './queries.js';
@@ -63,10 +64,10 @@ export function GoalDialog({ goal, onClose, onSaved }) {
               <option value="finance">Finance</option>
               <option value="lifestyle">Lifestyle</option>
             </Field>
-            <Field
+            <DateField
               label="Target date"
               name="dueDate"
-              type="date"
+              isOptional
               defaultValue={goal?.dueDate ?? ''}
               error={errors.dueDate}
             />

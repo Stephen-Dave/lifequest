@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DateField } from '../../components/DateField.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
 import { statuses, useKinds } from './kinds.js';
@@ -116,10 +117,10 @@ export function ItemDialog({
             </div>
           )}
           {status === 'done' && (
-            <Field
+            <DateField
               label="Finished on (optional)"
               name="finishedOn"
-              type="date"
+              isOptional
               max={today}
               defaultValue={item?.status === 'done' ? (item.finishedOn ?? '') : today}
               error={errors.finishedOn}

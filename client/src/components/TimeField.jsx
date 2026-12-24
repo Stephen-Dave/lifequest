@@ -1,7 +1,7 @@
 import { Clock } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Button } from './Button.jsx';
-import { Field } from './Field.jsx';
+import { PickerField } from './PickerField.jsx';
 
 const two = (number) => String(number).padStart(2, '0');
 // Follows the device, as the box itself does.
@@ -68,30 +68,11 @@ function split(time) {
 
 /**
  * A time that can be typed, or picked from a list. `value` is HH:MM or null. `start` is the time
- * the list opens at when there is none. `align` keeps the list on the screen.
+ * the list opens at when there is none.
  */
-export function TimeField({ label, value, start, onChange, align = 'left', error }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const area = useRef(null);
+export function TimeField({ value, start, onChange, ...props }) {
   const chosen = value ? split(value) : {};
   const opening = split(value ?? start);
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    area.current.querySelector('[role=dialog]').scrollIntoView({ block: 'nearest' });
-    const closeOutside = (event) => !area.current.contains(event.target) && setIsOpen(false);
-    document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('focusin', closeOutside);
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside);
-      document.removeEventListener('focusin', closeOutside);
-    };
-  }, [isOpen]);
-
-  function close() {
-    setIsOpen(false);
-    area.current.querySelector('[aria-haspopup]').focus();
-  }
 
   const isAfternoon = (hour) => hour >= 12;
   const choose = (parts) => {
@@ -103,36 +84,17 @@ export function TimeField({ label, value, start, onChange, align = 'left', error
     hasHalves ? (hour % 12) + (isAfternoon(opening.hour) ? 12 : 0) : hour;
 
   return (
-    <div
-      ref={area}
-      className="relative"
-      onKeyDown={(event) => event.key === 'Escape' && isOpen && close()}
+    <PickerField
+      type="time"
+      icon={Clock}
+      action="Choose a time"
+      width="w-52"
+      value={value ?? ''}
+      onChange={(event) => onChange(event.target.value || null)}
+      {...props}
     >
-      <Field
-        label={label}
-        type="time"
-        value={value ?? ''}
-        onChange={(event) => onChange(event.target.value || null)}
-        error={error}
-        action={
-          <button
-            type="button"
-            aria-label={`Choose a time: ${label}`}
-            aria-haspopup="dialog"
-            aria-expanded={isOpen}
-            onClick={() => setIsOpen(!isOpen)}
-            className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-control text-muted hover:text-ink aria-expanded:text-primary"
-          >
-            <Clock aria-hidden className="size-4" />
-          </button>
-        }
-      />
-      {isOpen && (
-        <div
-          role="dialog"
-          aria-label={label}
-          className={`time-panel absolute scroll-mb-24 top-[4.75rem] z-10 w-52 rounded-xl border border-t-3 border-line border-t-primary bg-surface p-2 shadow-xl ${align === 'right' ? 'right-0' : 'left-0'}`}
-        >
+      {(closing) => (
+        <>
           <div className="flex gap-1.5">
             <Column
               label="Hour"
@@ -162,11 +124,11 @@ export function TimeField({ label, value, start, onChange, align = 'left', error
               />
             )}
           </div>
-          <Button className="mt-2 w-full" onClick={close}>
+          <Button className="mt-2 w-full" {...closing}>
             Done
           </Button>
-        </div>
+        </>
       )}
-    </div>
+    </PickerField>
   );
 }

@@ -17,7 +17,6 @@ export function SleepTimes({ bedTime, wakeTime, earlier, onChange, errors }) {
         />
         <TimeField
           label="Woke up"
-          align="right"
           value={wakeTime}
           start="06:00"
           onChange={(time) => onChange({ wakeTime: time })}

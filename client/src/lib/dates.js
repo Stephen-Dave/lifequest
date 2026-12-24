@@ -26,6 +26,8 @@ export const daysUntil = (today, count) =>
   );
 
 export const plusDays = (day, count) => format(addDays(parseISO(day), count), 'yyyy-MM-dd');
+/** The same day in another month, or that month's last day if it is shorter. */
+export const plusMonths = (day, count) => format(addMonths(parseISO(day), count), 'yyyy-MM-dd');
 
 /** Months are YYYY-MM. */
 export const shiftMonth = (month, count) =>
