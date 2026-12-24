@@ -20,16 +20,17 @@ export function useUser() {
   });
 }
 
-function useSignIn(path) {
+/** `extra` is sent along with what was typed. */
+function useSignIn(path, extra) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (details) => api(path, { method: 'POST', body: details }),
+    mutationFn: (details) => api(path, { method: 'POST', body: { ...details, ...extra } }),
     onSuccess: (user) => queryClient.setQueryData(userKey, user),
   });
 }
 
 export const useLogin = () => useSignIn('/auth/login');
-export const useRegister = () => useSignIn('/auth/register');
+export const useRegister = (invite) => useSignIn('/auth/register', invite && { invite });
 
 export function useLogout() {
   const queryClient = useQueryClient();

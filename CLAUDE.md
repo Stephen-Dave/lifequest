@@ -1,14 +1,16 @@
 # LifeQuest
 
-A personal wellness and life-management app, initially for one user. It should
+A personal wellness and life-management app. Each person's records are private,
+except what they choose to share with a friend in their Circle. It should
 feel modern, calm and motivating, never like a corporate admin dashboard.
 Build a working MVP first, then improve it. Choose the simplest thing that works.
 
 ## Status
 
-Current phase: 7 (update when a phase is approved)
+Current phase: 8 (update when a phase is approved)
 1 Foundation and sign-in, 2 Tasks/habits/goals, 3 Dashboard, 4 Learning,
-5 Finance, 6 Lifestyle, Entertainment and Settings, 7 Analytics, 8 Polish and deployment
+5 Finance, 6 Lifestyle, Entertainment and Settings, 7 Analytics, 8 Circle,
+9 Polish and deployment
 
 ## Working rules
 
@@ -44,7 +46,7 @@ JavaScript (ES modules), Node 26 (minimum 22.24)
 - `client/src/components`: shared UI
 - `server/src/modules/<name>`: routes, service, models, schemas
 - Routes handle HTTP. Services hold rules, queries and calculations.
-- Dashboard and analytics only read, by calling other modules' services.
+- Dashboard, analytics and Circle sharing only read, by calling other modules' services.
 - API errors are `{ error: { message, fields } }`. Throw `HttpError`.
 
 ## Data rules
@@ -67,6 +69,16 @@ JavaScript (ES modules), Node 26 (minimum 22.24)
 Manual record-keeping only. Never add bank or M-Pesa connections, payments,
 transfers, automatic imports, or storage of account or card details.
 
+## Circle
+
+- Friends join by a one-time link. Either person can leave, which deletes the
+  chat and shares for both.
+- Sharing is off by default and chosen for each friend and each item.
+- `circle/shareable.js` lists every field a friend can see. Never add notes,
+  journal text, moods or amounts of money.
+- Only the two people in a friendship can reach its chat, pictures and shares.
+  Pictures are rebuilt on arrival, without location or camera details.
+
 ## Security and privacy
 
 - The GitHub repository is public. Never commit user-generated data,
@@ -77,7 +89,7 @@ transfers, automatic imports, or storage of account or card details.
   real values, is committed.
 - Sessions use an HttpOnly cookie. No roles, social sign-in or MFA.
 - Validate all input with Zod.
-- Never log passwords, emails, journal text or amounts.
+- Never log passwords, emails, journal text, messages or amounts.
 
 ## Interface
 

@@ -6,6 +6,12 @@ import { TrendsPage } from '../features/analytics/TrendsPage.jsx';
 import { SignedInOnly, SignedOutOnly } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { RegisterPage } from '../features/auth/RegisterPage.jsx';
+import { ChatPage } from '../features/circle/ChatPage.jsx';
+import { CirclePage } from '../features/circle/CirclePage.jsx';
+import { FriendLayout } from '../features/circle/FriendLayout.jsx';
+import { JoinPage } from '../features/circle/JoinPage.jsx';
+import { SharedPage } from '../features/circle/SharedPage.jsx';
+import { SharingPage } from '../features/circle/SharingPage.jsx';
 import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
 import { EntertainmentPage } from '../features/entertainment/EntertainmentPage.jsx';
 import { ItemPage as EntertainmentItemPage } from '../features/entertainment/ItemPage.jsx';
@@ -115,6 +121,17 @@ export const router = createBrowserRouter([
               },
               { path: '/entertainment', element: <EntertainmentPage /> },
               { path: '/entertainment/items/:id', element: <EntertainmentItemPage /> },
+              { path: '/circle', element: <CirclePage /> },
+              { path: '/circle/join/:token', element: <JoinPage /> },
+              {
+                path: '/circle/friends/:id',
+                element: <FriendLayout />,
+                children: [
+                  { index: true, element: <ChatPage /> },
+                  { path: 'shared', element: <SharedPage /> },
+                  { path: 'sharing', element: <SharingPage /> },
+                ],
+              },
               {
                 path: '/settings',
                 element: <SettingsLayout />,

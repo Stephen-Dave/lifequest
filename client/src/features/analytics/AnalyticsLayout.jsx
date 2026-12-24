@@ -2,7 +2,7 @@ import { Outlet } from 'react-router';
 import { Tabs } from '../../components/Tabs.jsx';
 
 const tabs = [
-  { to: '/analytics', label: 'Report' },
+  { to: '/analytics', label: 'Summary' },
   { to: '/analytics/trends', label: 'Trends' },
 ];
 

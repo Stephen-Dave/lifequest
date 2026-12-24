@@ -1,5 +1,6 @@
-import { Navigate, Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { ErrorScreen, LoadingScreen } from '../../components/StatusScreen.jsx';
+import { readInvite } from './invite.js';
 import { useUser } from './queries.js';
 
 function UserGate({ children }) {
@@ -19,9 +20,17 @@ function UserGate({ children }) {
 }
 
 export function SignedInOnly() {
-  return <UserGate>{(user) => (user ? <Outlet /> : <Navigate to="/login" replace />)}</UserGate>;
+  const { pathname } = useLocation();
+  // Someone opening an invite link comes back to it after logging in or signing up.
+  const state = readInvite(pathname) ? { invitePath: pathname } : undefined;
+  return (
+    <UserGate>
+      {(user) => (user ? <Outlet /> : <Navigate to="/login" replace state={state} />)}
+    </UserGate>
+  );
 }
 
 export function SignedOutOnly() {
-  return <UserGate>{(user) => (user ? <Navigate to="/" replace /> : <Outlet />)}</UserGate>;
+  const next = useLocation().state?.invitePath ?? '/';
+  return <UserGate>{(user) => (user ? <Navigate to={next} replace /> : <Outlet />)}</UserGate>;
 }

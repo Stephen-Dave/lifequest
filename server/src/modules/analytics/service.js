@@ -96,28 +96,25 @@ export function summarise(days) {
 const hasRecords = (day) =>
   [...TOTALS, ...AVERAGES].some((field) => field !== 'habitsPlanned' && day[field]);
 
-/** One day, week or month beside the one before it. */
+/** One day, week or month, summed up. */
 export async function getReport(userId, { period, date, today }) {
-  const { previous, ...range } = findPeriod(period, date, today);
-  const patternFrom = plusDays(range.to, 1 - PATTERN_DAYS);
+  const range = findPeriod(period, date, today);
+  // One day is too little to call anything a pattern, so it looks no further back.
+  const from = period === 'day' ? range.from : plusDays(range.to, 1 - PATTERN_DAYS);
   const [recent, goals] = await Promise.all([
-    gatherDays(userId, patternFrom < previous.from ? patternFrom : previous.from, range.to),
+    gatherDays(userId, from, range.to),
     listGoals(userId),
   ]);
-  const within = ({ from, to }) => recent.filter((day) => day.date >= from && day.date <= to);
-  const days = within(range);
-  const [now, before] = [summarise(days), summarise(within(previous))];
+  const days = recent.filter((day) => day.date >= range.from);
   return {
     period,
     ...range,
     hasRecords: days.some(hasRecords),
-    now,
-    before,
+    totals: summarise(days),
     // Goals have no finish date, so these are for all time.
     goals: { done: goals.filter((goal) => goal.status === 'done').length, total: goals.length },
     days,
-    // One day is too little to call anything a pattern.
-    insights: period === 'day' ? [] : findInsights(now, before, recent.slice(-PATTERN_DAYS)),
+    insights: period === 'day' ? [] : findInsights(recent),
   };
 }
 

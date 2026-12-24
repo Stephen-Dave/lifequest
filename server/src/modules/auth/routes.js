@@ -4,6 +4,7 @@ import { rateLimit } from 'express-rate-limit';
 import { HttpError } from '../../middleware/errors.js';
 import { requireUser } from '../../middleware/requireUser.js';
 import { validateBody } from '../../middleware/validate.js';
+import { isInviteOpen } from '../circle/service.js';
 import { changePasswordSchema, loginSchema, registerSchema, updateUserSchema } from './schemas.js';
 import { changePassword, checkLogin, getUser, registerUser, updateUser } from './service.js';
 
@@ -30,8 +31,11 @@ export function authRoutes({ allowRegistration, sessionCookie, maxFailedAttempts
   });
 
   router.post('/auth/register', limitAttempts, validateBody(registerSchema), async (req, res) => {
-    if (!allowRegistration) throw new HttpError(403, 'New accounts are turned off.');
-    const user = await registerUser(req.body);
+    const { invite, ...details } = req.body;
+    if (!allowRegistration && !(await isInviteOpen(invite))) {
+      throw new HttpError(403, 'New accounts are turned off.');
+    }
+    const user = await registerUser(details);
     await startSession(req, user.id);
     res.status(201).json(user);
   });

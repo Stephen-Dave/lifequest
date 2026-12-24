@@ -4,6 +4,7 @@ import { NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { Button } from '../components/Button.jsx';
 import { Logo } from '../components/Logo.jsx';
 import { AccountControls } from './AccountControls.jsx';
+import { useUnreadCount } from '../features/circle/queries.js';
 import { areas } from './areas.js';
 import { QuickAdd } from './QuickAdd.jsx';
 
@@ -13,6 +14,18 @@ const afterAdd = areas.slice(2, 3);
 const inPhoneMenu = areas.slice(3);
 
 const barItem = 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs';
+
+/** How many messages are waiting, beside the Circle link. */
+function UnreadBadge() {
+  const count = useUnreadCount();
+  if (count === 0) return null;
+  return (
+    <span className="ml-auto rounded-full bg-primary px-2 text-sm font-semibold text-on-primary">
+      {count > 99 ? '99+' : count}
+      <span className="sr-only"> unread</span>
+    </span>
+  );
+}
 
 function SideLink({ area, onClick }) {
   const Icon = area.icon;
@@ -29,6 +42,7 @@ function SideLink({ area, onClick }) {
     >
       <Icon aria-hidden className={`size-5 ${area.text}`} />
       {area.label}
+      {area.path === '/circle' && <UnreadBadge />}
     </NavLink>
   );
 }
@@ -56,6 +70,7 @@ function BarLink({ area }) {
 function PhoneBar({ onAdd }) {
   const menu = useRef(null);
   const closeMenu = () => menu.current.close();
+  const hasUnread = useUnreadCount() > 0;
 
   return (
     <>
@@ -78,11 +93,15 @@ function PhoneBar({ onAdd }) {
         <button
           type="button"
           aria-haspopup="dialog"
-          className={`${barItem} text-muted`}
+          className={`${barItem} relative text-muted`}
           onClick={() => menu.current.showModal()}
         >
           <Menu aria-hidden className="size-5" />
+          {hasUnread && (
+            <span className="absolute top-2 left-[calc(50%+0.625rem)] size-2.5 rounded-full bg-primary" />
+          )}
           More
+          {hasUnread && <span className="sr-only">, unread messages</span>}
         </button>
       </nav>
 

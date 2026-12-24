@@ -45,6 +45,12 @@ async function findUser(userId) {
 
 export const getUser = async (userId) => toPublicUser(await findUser(userId));
 
+/** Only the names of some people, by their ID. */
+export async function listNames(userIds) {
+  const users = await User.find({ _id: mongoose.trusted({ $in: userIds }) }).select('name');
+  return new Map(users.map((user) => [user.id, user.name]));
+}
+
 export async function updateUser(userId, values) {
   const user = await findUser(userId);
   return toPublicUser(await user.set(values).save());

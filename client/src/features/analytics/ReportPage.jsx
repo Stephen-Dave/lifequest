@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChartLine } from 'lucide-react';
+import { ChartLine } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { Card } from '../../components/Card.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
@@ -20,29 +20,24 @@ import { describeInsight } from './describeInsight.js';
 import { useReport } from './queries.js';
 
 const periods = {
-  day: { label: 'Day', before: 'the day before', step: plusDays },
-  week: {
-    label: 'Week',
-    before: 'the week before',
-    step: (date, count) => plusDays(date, count * 7),
-  },
+  day: { label: 'Daily', step: plusDays },
+  week: { label: 'Weekly', step: (date, count) => plusDays(date, count * 7) },
   month: {
-    label: 'Month',
-    before: 'the month before',
+    label: 'Monthly',
     step: (date, count) => `${shiftMonth(date.slice(0, 7), count)}-01`,
   },
 };
 
-function titleOf({ period, from, end, isPartial }, today) {
+function titleOf({ period, from, end }, today) {
   if (period === 'day') return describeDay(from, today);
-  if (isPartial || end === today) return period === 'week' ? 'This week' : 'This month';
+  if (end >= today) return period === 'week' ? 'This week' : 'This month';
   if (period === 'month') return formatMonth(from.slice(0, 7));
   return `${formatDay(from, 'd MMM')} to ${formatDay(end, 'd MMM yyyy')}`;
 }
 
 function PeriodChoice({ period, onChange }) {
   return (
-    <div role="group" aria-label="Report for a" className="flex rounded-control bg-raised p-1">
+    <div role="group" aria-label="Summary" className="flex rounded-control bg-raised p-1">
       {Object.entries(periods).map(([value, { label }]) => (
         <button
           key={value}
@@ -58,24 +53,10 @@ function PeriodChoice({ period, onChange }) {
   );
 }
 
-/** How a figure moved. The colour stays neutral, since more is not always better. */
-function Change({ now, before, format }) {
-  if (now === null || before === null) return null;
-  const change = Math.round((now - before) * 10) / 10;
-  if (change === 0) return <span className="text-sm text-muted">Same as before</span>;
-  const Icon = change > 0 ? ArrowUp : ArrowDown;
-  return (
-    <span className="inline-flex items-center gap-1 text-sm text-muted">
-      <Icon aria-hidden className="size-3.5" />
-      {`${format(Math.abs(change))} ${change > 0 ? 'more' : 'less'}`}
-    </span>
-  );
-}
-
 const wholeMinutes = (value) => formatMinutes(Math.round(value));
 
-function Figure({ label, field, report, format = String, formatChange = format, isMain }) {
-  const [now, before] = [report.now[field], report.before[field]];
+function Figure({ label, field, report, format = String, isMain }) {
+  const total = report.totals[field];
   return (
     <div className={isMain ? 'col-span-2' : ''}>
       <dt className="text-sm text-muted">{label}</dt>
@@ -83,9 +64,8 @@ function Figure({ label, field, report, format = String, formatChange = format, 
         <span
           className={`block font-semibold wrap-anywhere ${isMain ? 'font-display text-[1.75rem] leading-tight' : 'text-lg'}`}
         >
-          {now === null ? '–' : format(now)}
+          {total === null ? '–' : format(total)}
         </span>
-        <Change now={now} before={before} format={formatChange} />
       </dd>
     </div>
   );
@@ -156,14 +136,10 @@ function Insights({ insights }) {
 }
 
 function Report({ report }) {
-  const { period, isPartial, goals } = report;
+  const { period, goals } = report;
   const isDay = period === 'day';
   return (
     <>
-      <p className="mb-5 text-center text-sm text-muted">
-        Compared with {isPartial ? 'the same days of ' : ''}
-        {periods[period].before}
-      </p>
       <Insights insights={report.insights} />
       <div className="grid gap-6 md:grid-cols-2">
         <Section
@@ -178,7 +154,6 @@ function Report({ report }) {
             field="habitShare"
             report={report}
             format={(share) => `${share}%`}
-            formatChange={(points) => `${points} ${points === 1 ? 'point' : 'points'}`}
           />
           <div>
             <dt className="text-sm text-muted">Goals reached so far</dt>
