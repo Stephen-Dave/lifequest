@@ -4,6 +4,10 @@ import { SignedInOnly, SignedOutOnly } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { RegisterPage } from '../features/auth/RegisterPage.jsx';
 import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
+import { ItemPage } from '../features/learning/ItemPage.jsx';
+import { LearningLayout } from '../features/learning/LearningLayout.jsx';
+import { LibraryPage } from '../features/learning/LibraryPage.jsx';
+import { TimePage } from '../features/learning/TimePage.jsx';
 import { GoalsPage } from '../features/tasks/GoalsPage.jsx';
 import { HabitsPage } from '../features/tasks/HabitsPage.jsx';
 import { TasksLayout } from '../features/tasks/TasksLayout.jsx';
@@ -62,6 +66,15 @@ export const router = createBrowserRouter([
                   { path: 'goals', element: <GoalsPage /> },
                 ],
               },
+              {
+                path: '/learning',
+                element: <LearningLayout />,
+                children: [
+                  { index: true, element: <LibraryPage /> },
+                  { path: 'time', element: <TimePage /> },
+                ],
+              },
+              { path: '/learning/items/:id', element: <ItemPage /> },
               ...areas
                 .filter((area) => area.empty)
                 .map((area) => ({ path: area.path, element: <AreaPlaceholder area={area} /> })),

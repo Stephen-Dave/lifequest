@@ -1,9 +1,8 @@
-import { Plus, Trash2, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../../components/Button.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
-import { FormError } from '../../components/FormError.jsx';
 import { useDeleteGoal, useSaveGoal } from './queries.js';
 
 let nextKey = 0;
@@ -40,18 +39,7 @@ export function GoalDialog({ goal, onClose, onSaved }) {
       readForm={readForm}
       onClose={onClose}
       onSaved={onSaved}
-      extraAction={
-        goal && (
-          <Button
-            variant="quiet"
-            disabled={remove.isPending}
-            onClick={() => remove.mutate(undefined, { onSuccess: onClose })}
-          >
-            <Trash2 aria-hidden className="size-4" />
-            Delete
-          </Button>
-        )
-      }
+      removal={goal && { mutation: remove }}
     >
       {(errors) => (
         <>
@@ -152,7 +140,6 @@ export function GoalDialog({ goal, onClose, onSaved }) {
               {errors.milestones && <p className="text-sm text-danger">{errors.milestones}</p>}
             </div>
           </fieldset>
-          <FormError error={remove.error} />
         </>
       )}
     </FormDialog>

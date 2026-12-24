@@ -1,15 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { CheckCircle } from '../../components/CheckCircle.jsx';
 import { FormError } from '../../components/FormError.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
+import { ProgressBar } from '../../components/ProgressBar.jsx';
 import { QueryStatus } from '../../components/QueryStatus.jsx';
+import { WeekBars } from '../../components/WeekBars.jsx';
 import { api } from '../../lib/api.js';
 import { formatDay, useToday } from '../../lib/dates.js';
+import { formatMinutes } from '../../lib/minutes.js';
 import { useUser } from '../auth/queries.js';
+import { SessionDialog } from '../learning/SessionDialog.jsx';
+import { showsProgress } from '../learning/kinds.js';
 import { GoalDialog } from '../tasks/GoalDialog.jsx';
 import { GoalProgress } from '../tasks/GoalProgress.jsx';
 import { HabitDialog } from '../tasks/HabitDialog.jsx';
@@ -17,10 +22,10 @@ import { describeSchedule, Streak } from '../tasks/HabitRow.jsx';
 import { useLogHabit } from '../tasks/queries.js';
 import { TaskDialog } from '../tasks/TaskDialog.jsx';
 import { TaskRow } from '../tasks/TaskRow.jsx';
-import { HabitWeek } from './HabitWeek.jsx';
 import { ProgressRing } from './ProgressRing.jsx';
 
 const GOALS_SHOWN = 4;
+const LEARNING_SHOWN = 3;
 
 function greeting() {
   const hour = new Date().getHours();
@@ -86,11 +91,71 @@ function HabitToday({ habit, today }) {
   );
 }
 
+function LearningCard({ learning, onLog }) {
+  const navigate = useNavigate();
+  const { active, weekMinutes } = learning;
+  if (active.length === 0 && weekMinutes === 0) {
+    return (
+      <EmptyNote actionLabel="Open Learning" onAction={() => navigate('/learning')}>
+        Nothing in progress. Pick a book, a course or a skill.
+      </EmptyNote>
+    );
+  }
+  return (
+    <div className="space-y-5 px-2 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p>
+          <span className="block font-display text-xl leading-tight font-semibold">
+            {formatMinutes(weekMinutes)}
+          </span>
+          <span className="text-sm text-muted">this week</span>
+        </p>
+        <Button variant="quiet" onClick={onLog}>
+          Log time
+        </Button>
+      </div>
+      {active.length > 0 && (
+        <ul className="space-y-4">
+          {active.slice(0, LEARNING_SHOWN).map((item) => (
+            <li key={item.id}>
+              <Link
+                to={`/learning/items/${item.id}`}
+                className="font-semibold wrap-anywhere hover:underline"
+              >
+                {item.title}
+              </Link>
+              {showsProgress(item) ? (
+                <ProgressBar
+                  label={`Progress for ${item.title}`}
+                  text={`${formatMinutes(item.totalMinutes)} so far`}
+                  value={item.progress}
+                  barClass="bg-area-learning"
+                />
+              ) : (
+                <p className="text-sm text-muted">{formatMinutes(item.totalMinutes)} so far</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Planned habits done on each day, ready to draw. */
+const toHabitBars = (week) =>
+  week.map(({ date, planned, done }) => ({
+    date,
+    figure: planned > 0 && `${done}/${planned}`,
+    summary: planned ? `${done} of ${planned} habits done` : 'no habits planned',
+    share: planned ? done / planned : 0,
+  }));
+
 function Day({ data, today }) {
-  // What is open in a dialog: { task }, or { add: 'task' | 'habit' | 'goal' }.
+  // What is open in a dialog: { task }, or { add: 'task' | 'habit' | 'goal' | 'session' }.
   const [open, setOpen] = useState({});
   const close = () => setOpen({});
-  const { tasks, habits, goals } = data;
+  const { tasks, habits, goals, learning } = data;
 
   const goalTitles = new Map(goals.map((goal) => [goal.id, goal.title]));
   const renderTask = (task) => (
@@ -155,10 +220,13 @@ function Day({ data, today }) {
             </EmptyNote>
           )}
         </Section>
+        <Section title="Learning" to="/learning">
+          <LearningCard learning={learning} onLog={() => setOpen({ add: 'session' })} />
+        </Section>
         {hasPlannedWeek && (
           <Section title="Habits, last seven days">
             <div className="px-2 py-3">
-              <HabitWeek week={habits.week} />
+              <WeekBars days={toHabitBars(habits.week)} today={today} barClass="bg-area-tasks" />
             </div>
           </Section>
         )}
@@ -169,6 +237,7 @@ function Day({ data, today }) {
       )}
       {open.add === 'habit' && <HabitDialog today={today} onClose={close} />}
       {open.add === 'goal' && <GoalDialog onClose={close} />}
+      {open.add === 'session' && <SessionDialog today={today} onClose={close} />}
     </div>
   );
 }

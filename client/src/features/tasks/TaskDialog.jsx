@@ -1,8 +1,5 @@
-import { Trash2 } from 'lucide-react';
-import { Button } from '../../components/Button.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
-import { FormError } from '../../components/FormError.jsx';
 import { useDeleteTask, useGoals, useSaveTask } from './queries.js';
 
 function readForm(data) {
@@ -23,18 +20,7 @@ export function TaskDialog({ task, today, onClose, onSaved }) {
       readForm={readForm}
       onClose={onClose}
       onSaved={onSaved}
-      extraAction={
-        task && (
-          <Button
-            variant="quiet"
-            disabled={remove.isPending}
-            onClick={() => remove.mutate(undefined, { onSuccess: onClose })}
-          >
-            <Trash2 aria-hidden className="size-4" />
-            Delete
-          </Button>
-        )
-      }
+      removal={task && { mutation: remove }}
     >
       {(errors) => (
         <>
@@ -101,7 +87,6 @@ export function TaskDialog({ task, today, onClose, onSaved }) {
             defaultValue={task?.notes}
             error={errors.notes}
           />
-          <FormError error={remove.error} />
         </>
       )}
     </FormDialog>

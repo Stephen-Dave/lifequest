@@ -1,0 +1,33 @@
+import mongoose from 'mongoose';
+
+export const ITEM_TYPES = ['book', 'article', 'course', 'skill', 'music'];
+export const ITEM_STATUSES = ['planned', 'active', 'done'];
+
+const itemSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.ObjectId, required: true, index: true },
+    type: { type: String, enum: ITEM_TYPES, required: true },
+    title: { type: String, required: true },
+    creator: { type: String, default: '' },
+    status: { type: String, enum: ITEM_STATUSES, default: 'planned' },
+    // A percentage, or null when it is not tracked.
+    progress: { type: Number, default: null },
+    notes: [{ text: String, date: String }],
+  },
+  { timestamps: true },
+);
+
+const sessionSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.ObjectId, required: true },
+    itemId: { type: mongoose.ObjectId, required: true },
+    date: { type: String, required: true },
+    minutes: { type: Number, required: true },
+    note: { type: String, default: '' },
+  },
+  { timestamps: true },
+);
+sessionSchema.index({ userId: 1, date: 1 });
+
+export const LearningItem = mongoose.model('LearningItem', itemSchema);
+export const LearningSession = mongoose.model('LearningSession', sessionSchema);
