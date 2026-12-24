@@ -14,32 +14,24 @@ const report = async (period, date, today = date, person = people.one) =>
   ).body;
 
 describe('periods', () => {
-  it('compares a finished period with the whole one before', () => {
+  it('covers the whole of a finished period', () => {
     expect(findPeriod('week', '2027-03-03', '2027-04-01')).toEqual({
       from: '2027-03-01',
       to: '2027-03-07',
       end: '2027-03-07',
-      isPartial: false,
-      previous: { from: '2027-02-22', to: '2027-02-28' },
     });
-    expect(findPeriod('month', '2027-02-10', '2027-04-01').previous).toEqual({
-      from: '2027-01-01',
-      to: '2027-01-31',
-    });
-    expect(findPeriod('day', '2027-03-01', '2027-03-01')).toMatchObject({
-      isPartial: false,
-      previous: { from: '2027-02-28', to: '2027-02-28' },
+    expect(findPeriod('month', '2027-02-10', '2027-04-01')).toMatchObject({
+      from: '2027-02-01',
+      to: '2027-02-28',
     });
   });
 
-  it('compares an unfinished one with the same number of days', () => {
-    expect(findPeriod('week', '2027-03-03', '2027-03-03')).toMatchObject({
+  it('stops an unfinished one at today', () => {
+    expect(findPeriod('week', '2027-03-03', '2027-03-03')).toEqual({
+      from: '2027-03-01',
       to: '2027-03-03',
-      isPartial: true,
-      previous: { from: '2027-02-22', to: '2027-02-24' },
+      end: '2027-03-07',
     });
-    // 30 March has no match in February, so the whole month is used.
-    expect(findPeriod('month', '2027-03-30', '2027-03-30').previous.to).toBe('2027-02-28');
   });
 });
 
@@ -49,7 +41,7 @@ describe('report', () => {
     const { id: itemId } = await post('learning/items', { type: 'book', title: 'A Book' });
     for (const [date, minutes] of [
       ['2027-02-22', 20],
-      ['2027-02-25', 500], // after the matching days
+      ['2027-02-25', 500],
       ['2027-03-01', 45],
       ['2027-03-03', 30],
     ]) {
@@ -102,7 +94,7 @@ describe('report', () => {
     await record();
     const week = await report('week', '2027-03-03');
     expect(week).toMatchObject({ from: '2027-03-01', to: '2027-03-03', hasRecords: true });
-    expect(week.now).toEqual({
+    expect(week.totals).toEqual({
       tasksDone: 1,
       habitsPlanned: 3,
       habitsDone: 2,
@@ -119,34 +111,25 @@ describe('report', () => {
       sleepMinutes: 450,
       screenMinutes: null,
     });
-    expect(week.before).toMatchObject({
-      learningMinutes: 20,
-      habitShare: 33,
-      expenses: 100050,
-      mood: null,
-    });
     expect(week.days.map((day) => day.learningMinutes)).toEqual([45, 0, 30]);
-    expect(week.insights).toEqual([
-      { kind: 'habitsUp', share: 67, before: 33 },
-      { kind: 'learningUp', minutes: 75, more: 55 },
-      { kind: 'spending', expenses: 60025, change: -40025 },
-    ]);
   });
 
   it('agrees with the figures each module gives', async () => {
     await record();
     const get = async (path) => (await people.one.get(`/api/${path}`).expect(200)).body;
-    const { now } = await report('month', '2027-03-03', '2027-04-01');
+    const { totals } = await report('month', '2027-03-03', '2027-04-01');
     const finance = await get('finance/summary?month=2027-03');
-    expect([now.income, now.expenses, now.saved]).toEqual([
+    expect([totals.income, totals.expenses, totals.saved]).toEqual([
       finance.income,
       finance.expenses,
       finance.saved,
     ]);
     const week = await report('week', '2027-02-25', '2027-04-01');
-    expect(week.now.learningMinutes).toBe((await get('learning/sessions?week=2027-02-25')).minutes);
+    expect(week.totals.learningMinutes).toBe(
+      (await get('learning/sessions?week=2027-02-25')).minutes,
+    );
     const lifestyle = await get('lifestyle/week?date=2027-03-03');
-    expect((await report('week', '2027-03-03', '2027-04-01')).now).toMatchObject({
+    expect((await report('week', '2027-03-03', '2027-04-01')).totals).toMatchObject({
       mood: lifestyle.averages.mood,
       sleepMinutes: lifestyle.averages.sleepMinutes,
       exerciseMinutes: lifestyle.exerciseMinutes,
@@ -186,13 +169,12 @@ describe('report', () => {
 });
 
 describe('patterns', () => {
-  const quiet = { habitShare: null, learningMinutes: 0, expenses: 0 };
   const day = (mood, sleepMinutes, exerciseMinutes = 0) => ({
     mood,
     sleepMinutes,
     exerciseMinutes,
   });
-  const find = (days) => findInsights(quiet, quiet, days);
+  const find = findInsights;
 
   it('needs enough days on both sides', () => {
     const good = Array(4).fill(day(5, 480));

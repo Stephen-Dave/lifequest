@@ -15,6 +15,8 @@ export const registerSchema = z.strictObject({
   name,
   email,
   password: newPassword,
+  // From a Circle invite link, which works even when new accounts are turned off.
+  invite: z.string().max(100).optional(),
 });
 
 const existingPassword = z

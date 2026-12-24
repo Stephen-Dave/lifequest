@@ -17,37 +17,15 @@ function moodPattern(kind, days, matches) {
   return { kind, mood, otherMood, days: groups[0].length, otherDays: groups[1].length };
 }
 
-function habitsUp(now, before) {
-  if (now.habitShare === null || before.habitShare === null) return null;
-  if (now.habitShare - before.habitShare < 10) return null;
-  return { kind: 'habitsUp', share: now.habitShare, before: before.habitShare };
-}
-
-function learningUp(now, before) {
-  const more = now.learningMinutes - before.learningMinutes;
-  if (before.learningMinutes === 0 || more < 30) return null;
-  return { kind: 'learningUp', minutes: now.learningMinutes, more };
-}
-
-function spendingChange(now, before) {
-  if (now.expenses === 0 || before.expenses === 0) return null;
-  const change = now.expenses - before.expenses;
-  if (Math.abs(change) / before.expenses < 0.15) return null;
-  return { kind: 'spending', expenses: now.expenses, change };
-}
-
 /** `recent` is several weeks of days, since patterns need more than one week to show. */
-export function findInsights(now, before, recent) {
+export function findInsights(recent) {
   const withMood = recent.filter((day) => day.mood !== null);
   return [
-    habitsUp(now, before),
-    learningUp(now, before),
     moodPattern(
       'sleepAndMood',
       withMood.filter((day) => day.sleepMinutes !== null),
       (day) => day.sleepMinutes >= LONG_SLEEP,
     ),
     moodPattern('exerciseAndMood', withMood, (day) => day.exerciseMinutes > 0),
-    spendingChange(now, before),
   ].filter(Boolean);
 }

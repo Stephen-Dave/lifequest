@@ -5,6 +5,7 @@ import {
   HeartPulse,
   ListChecks,
   Sun,
+  UsersRound,
   Wallet,
 } from 'lucide-react';
 
@@ -51,6 +52,13 @@ export const areas = [
     icon: Clapperboard,
     text: 'text-area-entertainment',
     bar: 'bg-area-entertainment',
+  },
+  {
+    path: '/circle',
+    label: 'Circle',
+    icon: UsersRound,
+    text: 'text-area-core',
+    bar: 'bg-area-core',
   },
   {
     path: '/analytics',

@@ -4,7 +4,13 @@ import { Button } from './Button.jsx';
 import { FormError } from './FormError.jsx';
 
 /** Deletes the record being edited. With a `warning`, it asks before going ahead. */
-export function DeleteButton({ mutation, warning, onDeleted }) {
+export function DeleteButton({
+  mutation,
+  warning,
+  onDeleted,
+  label = 'Delete',
+  confirmLabel = 'Delete anyway',
+}) {
   const [isAsking, setIsAsking] = useState(false);
   const { error, isPending, mutate } = mutation;
   return (
@@ -22,7 +28,7 @@ export function DeleteButton({ mutation, warning, onDeleted }) {
         }
       >
         <Trash2 aria-hidden className="size-4" />
-        {isAsking ? 'Delete anyway' : 'Delete'}
+        {isAsking ? confirmLabel : label}
       </Button>
       <FormError error={error} />
     </div>

@@ -7,14 +7,15 @@ export class ApiError extends Error {
   }
 }
 
-/** Calls the API and returns its data. `body` is sent as JSON. */
-export async function api(path, { method = 'GET', body } = {}) {
+/** Calls the API and returns its data. `body` is sent as JSON, and `file` as it is. */
+export async function api(path, { method = 'GET', body, file } = {}) {
   let res;
   try {
     res = await fetch(`/api${path}`, {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      // The browser fills in the type of a file.
+      body: body ? JSON.stringify(body) : file,
     });
   } catch {
     throw new ApiError(0, 'LifeQuest could not be reached. Check your connection and try again.');

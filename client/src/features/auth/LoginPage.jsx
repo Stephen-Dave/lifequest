@@ -1,19 +1,24 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Field } from '../../components/Field.jsx';
 import { AuthForm } from './AuthForm.jsx';
 import { useLogin } from './queries.js';
 
 export function LoginPage() {
+  const { state } = useLocation();
   return (
     <AuthForm
       title="Welcome back"
-      description="Log in to pick up where you left off."
+      description={
+        state?.invitePath
+          ? 'Log in to answer your invite.'
+          : 'Log in to pick up where you left off.'
+      }
       submitLabel="Log in"
       mutation={useLogin()}
       footer={
         <>
           New here?{' '}
-          <Link to="/register" className="font-semibold text-primary underline">
+          <Link to="/register" state={state} className="font-semibold text-primary underline">
             Create an account
           </Link>
         </>
