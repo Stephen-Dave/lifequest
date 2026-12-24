@@ -9,3 +9,11 @@ export function formatMinutes(minutes) {
 /** 95 becomes "1:35", for narrow spaces. */
 export const formatShort = (minutes) =>
   `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
+
+/** Minutes from one HH:MM to the next, across midnight if need be. */
+export function minutesBetween(from, to) {
+  const [start, end] = [from, to].map((time) =>
+    time.split(':').reduce((h, m) => h * 60 + Number(m), 0),
+  );
+  return (end - start + 1440) % 1440;
+}

@@ -27,10 +27,16 @@
   --danger: #b3261e;
   --area-core: #0f8a74;
   --area-tasks: #4a5bd4;
-  --area-finance: #b7740f;
+  --area-finance: #3f7d2e;
   --area-learning: #8b4bb8;
-  --area-lifestyle: #d1495b;
-  --area-entertainment: #1b7a9c;
+  --area-lifestyle: #c94f0e;
+  --area-entertainment: #b03a7e;
+  --mood-1: #a79adb;
+  --mood-2: #c3b3e0;
+  --mood-3: #ecd58a;
+  --mood-4: #fbc04a;
+  --mood-5: #ff9d4d;
+  --mood-ink: #3a2a1c;
 
   @variant dark {
     color-scheme: dark;
@@ -47,10 +53,10 @@
     --danger: #ff9c92;
     --area-core: #24a088;
     --area-tasks: #7384ee;
-    --area-finance: #c2842a;
+    --area-finance: #74b05a;
     --area-learning: #ac72d8;
-    --area-lifestyle: #e0657a;
-    --area-entertainment: #3f9dc4;
+    --area-lifestyle: #e2703a;
+    --area-entertainment: #d767a5;
   }
 }
 
@@ -122,5 +128,252 @@
   }
   .rich-text :is(b, strong) {
     font-weight: 700;
+  }
+}
+
+/* Drop-downs. Browsers that can style the open list get the app's look, others keep their own. */
+@layer components {
+  .select {
+    appearance: none;
+  }
+  .select option {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  @supports (appearance: base-select) {
+    .select,
+    .select::picker(select) {
+      appearance: base-select;
+    }
+    .select {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .select::picker-icon {
+      display: none;
+    }
+    .select + svg {
+      transition: rotate 150ms;
+    }
+    .select:open {
+      border-color: var(--primary);
+    }
+    .select:open + svg {
+      rotate: 180deg;
+      color: var(--primary);
+    }
+    .select::picker(select) {
+      margin-block: 0.375rem;
+      max-height: 20rem;
+      padding: 0.375rem;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--primary);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+      opacity: 1;
+      transition: opacity 120ms;
+    }
+    @starting-style {
+      .select:open::picker(select) {
+        opacity: 0;
+      }
+    }
+    .select option {
+      display: flex;
+      align-items: center;
+      min-height: 2.625rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-control);
+      background: transparent;
+    }
+    .select option:hover,
+    .select option:focus-visible {
+      outline: none;
+      background: color-mix(in oklab, var(--primary) 14%, var(--surface));
+    }
+    .select option:checked {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .select option:checked:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: -2px;
+    }
+    .select option::checkmark {
+      order: 1;
+      margin-left: auto;
+    }
+    .select optgroup {
+      padding-top: 0.375rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    .select optgroup option {
+      color: var(--ink);
+      font-size: 1rem;
+    }
+    .select optgroup option:checked {
+      color: var(--on-primary);
+    }
+  }
+}
+
+/* Mood faces. They wait quietly, and each has its own way of moving when chosen. */
+@layer components {
+  .mood {
+    position: relative;
+    color: var(--mood-ink);
+    transition: scale 150ms;
+  }
+  .group:hover .mood {
+    scale: 1.1;
+  }
+  .mood-skin {
+    fill: var(--mood-skin);
+  }
+  .mood-1 {
+    --mood-skin: var(--mood-1);
+  }
+  .mood-2 {
+    --mood-skin: var(--mood-2);
+  }
+  .mood-3 {
+    --mood-skin: var(--mood-3);
+  }
+  .mood-4 {
+    --mood-skin: var(--mood-4);
+  }
+  .mood-5 {
+    --mood-skin: var(--mood-5);
+  }
+  .mood-tear {
+    fill: var(--surface);
+    stroke: none;
+    opacity: 0;
+  }
+  .mood-laugh {
+    fill: var(--mood-ink);
+  }
+  .mood-1.mood-lively svg {
+    animation: mood-sway 1.2s ease-in-out;
+  }
+  .mood-1.mood-lively .mood-tear {
+    animation: mood-tear 1.2s ease-in 0.3s;
+  }
+  .mood-2.mood-lively svg {
+    animation: mood-sigh 1.2s ease-in-out;
+  }
+  .mood-3.mood-lively svg {
+    animation: mood-tilt 1s ease-in-out;
+  }
+  .mood-4.mood-lively svg {
+    animation: mood-bounce 0.9s ease-out;
+  }
+  .mood-5.mood-lively svg {
+    animation: mood-jump 1s ease-out;
+  }
+  .mood-sparks {
+    position: absolute;
+    inset: 50% auto auto 50%;
+  }
+  .mood-sparks i {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px;
+    border-radius: 50%;
+    background: var(--mood-4);
+    opacity: 0;
+    animation: mood-spark 0.8s ease-out 0.2s;
+  }
+  .mood-sparks i:nth-child(odd) {
+    background: var(--area-entertainment);
+  }
+  .mood-message {
+    animation: mood-message 0.4s ease-out;
+  }
+}
+
+@keyframes mood-sway {
+  25% {
+    rotate: -8deg;
+  }
+  75% {
+    rotate: 8deg;
+  }
+}
+@keyframes mood-tear {
+  0% {
+    opacity: 0;
+    translate: 0 -2px;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes mood-sigh {
+  50% {
+    translate: 0 4px;
+    scale: 1.04 0.94;
+  }
+}
+@keyframes mood-tilt {
+  30% {
+    rotate: 14deg;
+  }
+  70% {
+    rotate: -10deg;
+  }
+}
+@keyframes mood-bounce {
+  25% {
+    translate: 0 -8px;
+  }
+  50% {
+    translate: 0 0;
+    scale: 1.08 0.92;
+  }
+  70% {
+    translate: 0 -4px;
+  }
+}
+@keyframes mood-jump {
+  30% {
+    translate: 0 -12px;
+    rotate: -14deg;
+    scale: 1.15;
+  }
+  55% {
+    translate: 0 0;
+    rotate: 10deg;
+    scale: 1.15 0.95;
+  }
+  75% {
+    translate: 0 -5px;
+    rotate: -5deg;
+  }
+}
+@keyframes mood-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--turn)) translateY(-14px);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(-34px) scale(0.4);
+  }
+}
+@keyframes mood-message {
+  from {
+    opacity: 0;
+    translate: 0 6px;
   }
 }

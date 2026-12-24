@@ -1,7 +1,8 @@
+import mongoose from 'mongoose';
 import { plusDays } from '../../lib/dates.js';
 import { HttpError } from '../../middleware/errors.js';
 import { Habit, HabitLog } from './models.js';
-import { habitStats, isForToday, weekSummary } from './stats.js';
+import { habitStats, isForToday, summariseDays, weekSummary } from './stats.js';
 
 const HISTORY_DAYS = 35;
 
@@ -48,6 +49,20 @@ export async function getHabitsForDay(userId, date) {
     today: active.filter((habit) => isForToday(habit, date)),
     week: weekSummary(active, date),
   };
+}
+
+/** Planned habits and how many were done on each day, leaving out archived habits. */
+export async function getHabitDays(userId, from, to) {
+  const [habits, logs] = await Promise.all([
+    Habit.find({ userId, archived: false }),
+    HabitLog.find({ userId, date: mongoose.trusted({ $gte: from, $lte: to }) }).lean(),
+  ]);
+  const byHabit = Map.groupBy(logs, (log) => String(log.habitId));
+  const withDates = habits.map((habit) => ({
+    ...toPublicHabit(habit),
+    dates: (byHabit.get(habit.id) ?? []).map((log) => log.date),
+  }));
+  return summariseDays(withDates, from, to);
 }
 
 export async function createHabit(userId, values) {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromPlainText } from '../src/lib/richText.js';
+import { DailyLog } from '../src/modules/lifestyle/models.js';
 import { useSignedInPeople } from './helpers.js';
 
 const people = useSignedInPeople('lifestyle');
@@ -12,9 +13,12 @@ const get = async (path, person = people.one) =>
 const add = async (path, body) =>
   (await people.one.post(`${url}/${path}`).send(body).expect(201)).body;
 const checkIn = (date, values) => people.one.put(`${url}/days/${date}`).send(values).expect(200);
+const slept = (bedTime, wakeTime) => ({ bedTime, wakeTime });
 const nothing = {
   mood: null,
   energy: null,
+  bedTime: null,
+  wakeTime: null,
   sleepMinutes: null,
   sleepQuality: null,
   screenMinutes: null,
@@ -23,8 +27,15 @@ const nothing = {
 describe('daily check-ins', () => {
   it('changes only what is sent, keeps one per day, and can clear a part', async () => {
     await checkIn(wednesday, { mood: 4 });
-    await checkIn(wednesday, { sleepMinutes: 450, screenMinutes: 0 });
-    const day = { ...nothing, date: wednesday, mood: 4, sleepMinutes: 450, screenMinutes: 0 };
+    await checkIn(wednesday, { ...slept('23:15', '06:45'), screenMinutes: 0 });
+    const day = {
+      ...nothing,
+      date: wednesday,
+      mood: 4,
+      ...slept('23:15', '06:45'),
+      sleepMinutes: 450,
+      screenMinutes: 0,
+    };
     expect(await get(`days?${march}`)).toEqual([day]);
     await checkIn(wednesday, { mood: null });
     expect(await get(`days?${march}`)).toEqual([{ ...day, mood: null }]);
@@ -35,22 +46,45 @@ describe('daily check-ins', () => {
     expect(await get(`days?${march}`)).toMatchObject([{ mood: 4, energy: 2 }]);
   });
 
-  it.each([{ mood: 0 }, { mood: 6 }, { energy: 2.5 }, { sleepMinutes: 1441 }, { weight: 1 }])(
-    'refuses %o',
-    async (values) => {
-      await people.one.put(`${url}/days/${wednesday}`).send(values).expect(400);
-    },
-  );
+  it.each([
+    { mood: 0 },
+    { mood: 6 },
+    { energy: 2.5 },
+    { screenMinutes: 1441 },
+    { sleepMinutes: 480 },
+    { bedTime: '24:00', wakeTime: '07:00' },
+    { weight: 1 },
+  ])('refuses %o', async (values) => {
+    await people.one.put(`${url}/days/${wednesday}`).send(values).expect(400);
+  });
+
+  it.each([
+    [slept('23:00', null), 'wakeTime'],
+    [slept(null, '07:00'), 'bedTime'],
+    [slept('07:00', '07:00'), 'wakeTime'],
+    [{ bedTime: '23:00' }, 'wakeTime'],
+  ])('needs both sleep times, and different ones: %o', async (values, field) => {
+    const res = await people.one.put(`${url}/days/${wednesday}`).send(values).expect(400);
+    expect(Object.keys(res.body.error.fields)).toEqual([field]);
+  });
+
+  it('keeps sleep recorded in hours until times replace it', async () => {
+    await checkIn(wednesday, { mood: 3 });
+    await DailyLog.updateOne({ date: wednesday }, { sleepMinutes: 400 });
+    expect(await get(`days?${march}`)).toMatchObject([{ sleepMinutes: 400, bedTime: null }]);
+    await checkIn(wednesday, slept('22:00', '06:00'));
+    expect(await get(`days?${march}`)).toMatchObject([{ sleepMinutes: 480 }]);
+  });
 
   it('refuses a day that does not exist', async () => {
     await people.one.put(`${url}/days/2027-02-30`).send({ mood: 3 }).expect(400);
   });
 
   it('averages a week over the days that were recorded', async () => {
-    await checkIn('2027-02-28', { mood: 1, sleepMinutes: 1 }); // the Sunday before
-    await checkIn('2027-03-01', { mood: 4, sleepMinutes: 420 });
+    await checkIn('2027-02-28', { mood: 1, ...slept('01:00', '01:01') }); // the Sunday before
+    await checkIn('2027-03-01', { mood: 4, ...slept('00:10', '07:10') });
     await checkIn('2027-03-02', { mood: 3 });
-    await checkIn('2027-03-07', { mood: 4, sleepMinutes: 485, screenMinutes: 0 });
+    await checkIn('2027-03-07', { mood: 4, ...slept('22:30', '06:35'), screenMinutes: 0 });
     const activity = { name: 'Run', kind: 'exercise', minutes: 30 };
     await add('activities', { ...activity, date: '2027-03-01' });
     await add('activities', { ...activity, date: '2027-03-07' });

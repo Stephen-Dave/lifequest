@@ -10,19 +10,21 @@ import { QueryStatus } from '../../components/QueryStatus.jsx';
 import { WeekBars } from '../../components/WeekBars.jsx';
 import { describeDay, plusDays, useToday } from '../../lib/dates.js';
 import { formatMinutes, formatShort } from '../../lib/minutes.js';
+import { MoodMessage } from './MoodMessage.jsx';
 import { useSaveDay, useWeek } from './queries.js';
 import { ScalePicker } from './ScalePicker.jsx';
+import { SleepTimes } from './SleepTimes.jsx';
 import { scales } from './scales.js';
 
 /** One day's check-in. Every part is optional. */
 function CheckInForm({ day }) {
-  const { date, ...saved } = day;
+  const { date, sleepMinutes, ...saved } = day;
   const [values, setValues] = useState(saved);
   const save = useSaveDay(date);
   const set = (field) => (value) => setValues((all) => ({ ...all, [field]: value }));
   const errors = save.error?.fields ?? {};
   const hasChanged = Object.keys(values).some((field) => values[field] !== saved[field]);
-  const hasSaved = Object.values(saved).some((value) => value !== null);
+  const hasSaved = Object.values(day).some((value) => value !== null && value !== date);
 
   return (
     <form
@@ -33,13 +35,17 @@ function CheckInForm({ day }) {
       }}
       className="space-y-6"
     >
-      <ScalePicker scale="mood" value={values.mood} onChange={set('mood')} />
+      <div className="space-y-2">
+        <ScalePicker scale="mood" value={values.mood} onChange={set('mood')} />
+        <MoodMessage mood={values.mood} date={date} />
+      </div>
       <ScalePicker scale="energy" value={values.energy} onChange={set('energy')} />
-      <DurationField
-        label="Sleep last night"
-        value={values.sleepMinutes}
-        onChange={set('sleepMinutes')}
-        error={errors.sleepMinutes}
+      <SleepTimes
+        bedTime={values.bedTime}
+        wakeTime={values.wakeTime}
+        earlier={sleepMinutes}
+        onChange={(times) => setValues((all) => ({ ...all, ...times }))}
+        errors={errors}
       />
       <ScalePicker
         scale="sleepQuality"

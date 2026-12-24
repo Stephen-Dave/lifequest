@@ -1,4 +1,5 @@
 import {
+  daysBetween,
   monthStart,
   plusDays,
   plusMonths,
@@ -24,21 +25,28 @@ export function isForToday(habit, today) {
   return habit.doneThisPeriod < habit.timesPerPeriod;
 }
 
-/** Planned habits and how many were done, for each of the seven days ending today. */
-export function weekSummary(habits, today) {
-  return Array.from({ length: 7 }, (_, i) => {
-    const date = plusDays(today, i - 6);
+/** Planned habits and how many were done, for each day from one to another. */
+export function summariseDays(habits, from, to) {
+  return daysBetween(from, to).map((date) => {
     const planned = habits.filter(
       (habit) =>
-        isPlannedOn(habit, date) && (habit.startDate <= date || habit.recentDates.includes(date)),
+        isPlannedOn(habit, date) && (habit.startDate <= date || habit.dates.includes(date)),
     );
     return {
       date,
       planned: planned.length,
-      done: planned.filter((habit) => habit.recentDates.includes(date)).length,
+      done: planned.filter((habit) => habit.dates.includes(date)).length,
     };
   });
 }
+
+/** The same, for the seven days ending today. */
+export const weekSummary = (habits, today) =>
+  summariseDays(
+    habits.map((habit) => ({ ...habit, dates: habit.recentDates })),
+    plusDays(today, -6),
+    today,
+  );
 
 /**
  * Splits a habit's life into the periods it is judged on: each scheduled day, week or month.

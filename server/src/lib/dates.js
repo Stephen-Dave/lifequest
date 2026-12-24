@@ -37,3 +37,10 @@ export function monthsBetween(from, to) {
     return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`;
   });
 }
+
+/** Every day from one to another, both included. */
+export function daysBetween(from, to) {
+  const days = [];
+  for (let day = from; day <= to; day = plusDays(day, 1)) days.push(day);
+  return days;
+}

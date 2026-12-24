@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { plusDays } from '../../lib/dates.js';
 import { HttpError } from '../../middleware/errors.js';
 import { requireGoal } from '../goals/service.js';
@@ -107,4 +108,11 @@ export async function deleteTask(userId, id) {
 /** Clears links to a goal that is being deleted. */
 export async function unlinkGoal(userId, goalId) {
   await Task.updateMany({ userId, goalId }, { goalId: null });
+}
+
+/** The day each task in a period was finished, one entry per task. */
+export async function listCompletionDates(userId, from, to) {
+  const completedOn = mongoose.trusted({ $gte: from, $lte: to });
+  const tasks = await Task.find({ userId, status: 'done', completedOn }).select('completedOn');
+  return tasks.map((task) => task.completedOn);
 }

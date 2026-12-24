@@ -276,3 +276,10 @@ export async function getTrends(userId, from, to) {
     expenses: expenses.get(name) ?? 0,
   }));
 }
+
+/** Income, expenses and amounts set aside in a period, as dates, types and cents. */
+export async function listAmounts(userId, from, to) {
+  const date = mongoose.trusted({ $gte: from, $lte: to });
+  const found = await Transaction.find({ userId, date }).select('date type amount');
+  return found.map(({ date: day, type, amount }) => ({ date: day, type, amount }));
+}

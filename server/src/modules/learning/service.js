@@ -212,3 +212,10 @@ export async function getLearningSummary(userId, date) {
     active: items.filter((item) => item.status === 'active'),
   };
 }
+
+/** Learning sessions in a period, as dates and minutes. */
+export async function listSessionTimes(userId, from, to) {
+  const date = mongoose.trusted({ $gte: from, $lte: to });
+  const sessions = await LearningSession.find({ userId, date });
+  return sessions.map((session) => ({ date: session.date, minutes: session.minutes }));
+}
