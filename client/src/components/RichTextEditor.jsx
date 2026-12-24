@@ -126,7 +126,10 @@ export function RichTextEditor({
         )}
         <div className="relative">
           {isEmpty && !isFocused && (
-            <span aria-hidden className="pointer-events-none absolute top-3 left-3 text-muted">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-3 top-3 truncate text-muted"
+            >
               {placeholder}
             </span>
           )}

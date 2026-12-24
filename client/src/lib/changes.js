@@ -19,3 +19,22 @@ export const save = (path, record) => (body) =>
   record
     ? api(`${path}/${record.id}`, { method: 'PATCH', body })
     : api(path, { method: 'POST', body });
+
+/** Deletes an item from Learning or Entertainment, whose queries share the same keys. */
+export function useDeleteItemOf(area, item) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api(`/${area}/items/${item.id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      // The list is shown next, so the item leaves it before it is refreshed.
+      queryClient.setQueryData([area, 'items'], (items) =>
+        items?.filter(({ id }) => id !== item.id),
+      );
+      return queryClient.invalidateQueries({
+        // The deleted item's own page is still open, and must not ask for it again.
+        predicate: ({ queryKey: [list, , id] }) =>
+          list === 'dashboard' || (list === area && id !== item.id),
+      });
+    },
+  });
+}

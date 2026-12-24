@@ -3,10 +3,10 @@ import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { formatMinutes } from '../../lib/minutes.js';
 import { ItemProgress } from './ItemProgress.jsx';
-import { kinds, showsProgress } from './kinds.js';
+import { showsProgress, useKinds } from './kinds.js';
 
 export function ItemCard({ item, onLog }) {
-  const kind = kinds[item.type];
+  const kind = useKinds().kindOf(item.type);
   return (
     <Card className="flex flex-col">
       <p className="flex items-center gap-2 text-sm text-muted">

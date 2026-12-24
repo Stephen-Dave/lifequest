@@ -1,5 +1,6 @@
-import { HeartPulse, ListChecks, Repeat, Target, Wallet, X } from 'lucide-react';
+import { Clapperboard, HeartPulse, ListChecks, Repeat, Target, Wallet, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { ItemDialog as EntertainmentDialog } from '../features/entertainment/ItemDialog.jsx';
 import { TransactionDialog } from '../features/finance/TransactionDialog.jsx';
 import { ActivityDialog } from '../features/lifestyle/ActivityDialog.jsx';
 import { GoalDialog } from '../features/tasks/GoalDialog.jsx';
@@ -42,6 +43,13 @@ const kinds = [
     icon: HeartPulse,
     colour: 'text-area-lifestyle',
     Dialog: ActivityDialog,
+  },
+  {
+    name: 'Entertainment',
+    hint: 'Something to watch, hear or play',
+    icon: Clapperboard,
+    colour: 'text-area-entertainment',
+    Dialog: EntertainmentDialog,
   },
 ];
 

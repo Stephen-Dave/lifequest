@@ -4,16 +4,16 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { FormError } from '../../components/FormError.jsx';
+import { Notes } from '../../components/Notes.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { QueryStatus } from '../../components/QueryStatus.jsx';
 import { useToday } from '../../lib/dates.js';
 import { formatMinutes } from '../../lib/minutes.js';
 import { ItemDialog } from './ItemDialog.jsx';
 import { ItemProgress } from './ItemProgress.jsx';
-import { kinds, measureOf, measures, showsProgress, statuses } from './kinds.js';
-import { Notes } from './Notes.jsx';
+import { measureOf, measures, showsProgress, statuses, useKinds } from './kinds.js';
 import { ProgressForm } from './ProgressForm.jsx';
-import { useItem, useSaveItem } from './queries.js';
+import { useDeleteNote, useItem, useSaveItem, useSaveNote } from './queries.js';
 import { SessionDialog } from './SessionDialog.jsx';
 import { SessionList } from './SessionList.jsx';
 
@@ -82,7 +82,7 @@ function Item({ item }) {
   // What is open in a dialog: its `type`, and the session being edited, if any.
   const [open, setOpen] = useState(null);
   const close = () => setOpen(null);
-  const kind = kinds[item.type];
+  const kind = useKinds().kindOf(item.type);
 
   return (
     <>
@@ -113,7 +113,7 @@ function Item({ item }) {
           )}
         </div>
         <div className="min-w-0">
-          <Notes item={item} today={today} />
+          <Notes item={item} today={today} useSave={useSaveNote} useDelete={useDeleteNote} />
         </div>
       </div>
 

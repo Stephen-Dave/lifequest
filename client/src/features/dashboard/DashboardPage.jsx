@@ -13,6 +13,7 @@ import { formatDay, useToday } from '../../lib/dates.js';
 import { formatMinutes } from '../../lib/minutes.js';
 import { formatKsh } from '../../lib/money.js';
 import { useUser } from '../auth/queries.js';
+import { PartsProgress } from '../entertainment/PartsProgress.jsx';
 import { TransactionDialog } from '../finance/TransactionDialog.jsx';
 import { ItemProgress } from '../learning/ItemProgress.jsx';
 import { SessionDialog } from '../learning/SessionDialog.jsx';
@@ -30,6 +31,7 @@ import { ProgressRing } from './ProgressRing.jsx';
 
 const GOALS_SHOWN = 4;
 const LEARNING_SHOWN = 3;
+const ENTERTAINMENT_SHOWN = 3;
 
 function greeting() {
   const hour = new Date().getHours();
@@ -161,6 +163,35 @@ function CheckInCard({ checkIn }) {
   );
 }
 
+function EntertainmentCard({ entertainment }) {
+  const navigate = useNavigate();
+  const { active, plannedCount } = entertainment;
+  if (active.length === 0) {
+    return (
+      <EmptyNote actionLabel="Open Entertainment" onAction={() => navigate('/entertainment')}>
+        {plannedCount > 0
+          ? `Nothing on the go. ${plannedCount} on your list to choose from.`
+          : 'Nothing on the go. Add something to look forward to.'}
+      </EmptyNote>
+    );
+  }
+  return (
+    <ul className="space-y-4 px-2 py-3">
+      {active.slice(0, ENTERTAINMENT_SHOWN).map((item) => (
+        <li key={item.id}>
+          <Link
+            to={`/entertainment/items/${item.id}`}
+            className="font-semibold wrap-anywhere hover:underline"
+          >
+            {item.title}
+          </Link>
+          <PartsProgress item={item} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function FinanceCard({ finance, onAdd }) {
   if (!finance.hasRecords && finance.startingBalance === 0) {
     return (
@@ -209,7 +240,7 @@ function Day({ data, today }) {
   // What is open in a dialog: { task }, or { add: 'task' | 'habit' | 'goal' | 'session' | 'transaction' }.
   const [open, setOpen] = useState({});
   const close = () => setOpen({});
-  const { tasks, habits, goals, learning, finance, checkIn } = data;
+  const { tasks, habits, goals, learning, finance, checkIn, entertainment } = data;
 
   const goalTitles = new Map(goals.map((goal) => [goal.id, goal.title]));
   const renderTask = (task) => (
@@ -250,6 +281,9 @@ function Day({ data, today }) {
         </Section>
         <Section title="Check-in" to="/lifestyle">
           <CheckInCard checkIn={checkIn} />
+        </Section>
+        <Section title="Entertainment" to="/entertainment">
+          <EntertainmentCard entertainment={entertainment} />
         </Section>
       </div>
 

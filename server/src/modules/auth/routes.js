@@ -4,8 +4,8 @@ import { rateLimit } from 'express-rate-limit';
 import { HttpError } from '../../middleware/errors.js';
 import { requireUser } from '../../middleware/requireUser.js';
 import { validateBody } from '../../middleware/validate.js';
-import { loginSchema, registerSchema, updateUserSchema } from './schemas.js';
-import { checkLogin, getUser, registerUser, updateUser } from './service.js';
+import { changePasswordSchema, loginSchema, registerSchema, updateUserSchema } from './schemas.js';
+import { changePassword, checkLogin, getUser, registerUser, updateUser } from './service.js';
 
 /** Starts a new session, so an ID known before sign-in cannot be reused after it. */
 async function startSession(req, userId) {
@@ -55,6 +55,17 @@ export function authRoutes({ allowRegistration, sessionCookie, maxFailedAttempts
   router.patch('/me', requireUser, validateBody(updateUserSchema), async (req, res) => {
     res.json(await updateUser(req.userId, req.body));
   });
+
+  router.put(
+    '/me/password',
+    requireUser,
+    limitAttempts,
+    validateBody(changePasswordSchema),
+    async (req, res) => {
+      await changePassword(req.userId, req.sessionID, req.body);
+      res.status(204).end();
+    },
+  );
 
   return router;
 }

@@ -6,14 +6,16 @@ import {
   GraduationCap,
   Headphones,
   Music,
+  Shapes,
 } from 'lucide-react';
+import { useKindsOf } from '../../lib/customTypes.js';
 import { formatMinutes } from '../../lib/minutes.js';
 
 /**
  * What can be learned. `creator` labels the person behind it, where there is one. `measures` are
  * the ways progress can be tracked, the usual one first. Kinds with no end have none.
  */
-export const kinds = {
+const kinds = {
   book: {
     label: 'Book',
     plural: 'Books',
@@ -91,9 +93,18 @@ export const measures = {
   percent: { name: 'Percentage', completedLabel: 'Progress, in percent' },
 };
 
+const customKind = {
+  icon: Shapes,
+  creator: 'Creator',
+  measures: ['percent', 'pages', 'chapters', 'modules', 'classes', 'time'],
+};
+
+export const builtInNames = Object.values(kinds).map(({ label }) => label);
+export const useKinds = () => useKindsOf('learning', kinds, customKind);
+
 /** How an item is measured: its own choice if its type allows it, otherwise the usual one. */
 export function measureOf({ type, measure }) {
-  const allowed = kinds[type].measures ?? [];
+  const allowed = (kinds[type] ?? customKind).measures ?? [];
   return allowed.includes(measure) ? measure : allowed[0];
 }
 

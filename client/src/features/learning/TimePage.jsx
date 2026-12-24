@@ -9,7 +9,7 @@ import { QueryStatus } from '../../components/QueryStatus.jsx';
 import { WeekBars } from '../../components/WeekBars.jsx';
 import { formatDay, plusDays, useToday } from '../../lib/dates.js';
 import { formatMinutes, formatShort } from '../../lib/minutes.js';
-import { kinds } from './kinds.js';
+import { useKinds } from './kinds.js';
 import { useItems, useWeek } from './queries.js';
 import { SessionDialog } from './SessionDialog.jsx';
 import { SessionList } from './SessionList.jsx';
@@ -26,6 +26,7 @@ function toBars(days) {
 }
 
 function Week({ week, today, onMove, onEdit }) {
+  const { kindOf } = useKinds();
   const end = plusDays(week.start, 6);
   const isCurrent = today >= week.start && today <= end;
 
@@ -50,7 +51,7 @@ function Week({ week, today, onMove, onEdit }) {
             <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
               {week.types.map(({ type, minutes }) => (
                 <div key={type} className="flex justify-between gap-4">
-                  <dt className="text-muted">{kinds[type].plural}</dt>
+                  <dt className="text-muted">{kindOf(type).plural}</dt>
                   <dd className="font-semibold">{formatMinutes(minutes)}</dd>
                 </div>
               ))}

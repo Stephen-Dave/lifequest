@@ -9,20 +9,32 @@ export const newPassword = z
   .min(10, 'Use at least 10 characters.')
   .refine((value) => Buffer.byteLength(value) <= 72, 'Use a shorter password.');
 
+const name = z.string().trim().min(1, 'Enter your name.').max(80, 'Use a shorter name.');
+
 export const registerSchema = z.strictObject({
-  name: z.string().trim().min(1, 'Enter your name.').max(80, 'Use a shorter name.'),
+  name,
   email,
   password: newPassword,
 });
 
-export const loginSchema = z.strictObject({
-  email,
-  password: z.string().min(1, 'Enter your password.').max(200, 'Use a shorter password.'),
+const existingPassword = z
+  .string()
+  .min(1, 'Enter your password.')
+  .max(200, 'Use a shorter password.');
+
+export const loginSchema = z.strictObject({ email, password: existingPassword });
+
+export const changePasswordSchema = z.strictObject({
+  currentPassword: existingPassword,
+  newPassword,
 });
 
-export const updateUserSchema = z.strictObject({
-  startingBalance: z
-    .int('Enter an amount, such as 1,250 or 1,250.50.')
-    .min(-MOST_CENTS, 'Enter a smaller amount.')
-    .max(MOST_CENTS, 'Enter a smaller amount.'),
-});
+export const updateUserSchema = z
+  .strictObject({
+    name,
+    startingBalance: z
+      .int('Enter an amount, such as 1,250 or 1,250.50.')
+      .min(-MOST_CENTS, 'Enter a smaller amount.')
+      .max(MOST_CENTS, 'Enter a smaller amount.'),
+  })
+  .partial();

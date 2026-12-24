@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import { HttpError } from '../../middleware/errors.js';
 import { User } from './models.js';
 
@@ -47,4 +48,23 @@ export const getUser = async (userId) => toPublicUser(await findUser(userId));
 export async function updateUser(userId, values) {
   const user = await findUser(userId);
   return toPublicUser(await user.set(values).save());
+}
+
+/** Signs an account out everywhere, except in the session given, if any. */
+export const endSessions = (userId, exceptId = null) =>
+  mongoose.connection
+    .collection('sessions')
+    .deleteMany({ 'session.userId': userId, _id: { $ne: exceptId } });
+
+/** Changes the password and signs out every other device. */
+export async function changePassword(userId, sessionId, { currentPassword, newPassword }) {
+  const user = await findUser(userId);
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    throw new HttpError(400, 'Check the highlighted fields.', {
+      currentPassword: 'This is not your current password.',
+    });
+  }
+  user.passwordHash = await hashPassword(newPassword);
+  await user.save();
+  await endSessions(userId, sessionId);
 }

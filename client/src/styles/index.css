@@ -30,6 +30,7 @@
   --area-finance: #b7740f;
   --area-learning: #8b4bb8;
   --area-lifestyle: #d1495b;
+  --area-entertainment: #1b7a9c;
 
   @variant dark {
     color-scheme: dark;
@@ -49,6 +50,7 @@
     --area-finance: #c2842a;
     --area-learning: #ac72d8;
     --area-lifestyle: #e0657a;
+    --area-entertainment: #3f9dc4;
   }
 }
 
@@ -71,6 +73,7 @@
   --color-area-finance: var(--area-finance);
   --color-area-learning: var(--area-learning);
   --color-area-lifestyle: var(--area-lifestyle);
+  --color-area-entertainment: var(--area-entertainment);
   --radius-control: 8px;
   --radius-card: 16px;
 }

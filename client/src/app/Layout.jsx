@@ -109,7 +109,7 @@ function PhoneBar({ onAdd }) {
             <SideLink key={area.path} area={area} onClick={closeMenu} />
           ))}
           <div className="mt-4 border-t border-line pt-4">
-            <AccountControls name="phone-theme" />
+            <AccountControls onNavigate={closeMenu} />
           </div>
         </div>
       </dialog>
@@ -142,7 +142,7 @@ export function Layout() {
             <SideLink key={area.path} area={area} />
           ))}
         </nav>
-        <AccountControls name="sidebar-theme" />
+        <AccountControls />
       </aside>
       <main
         id="content"

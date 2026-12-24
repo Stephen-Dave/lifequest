@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api.js';
-import { save, useChange } from '../../lib/changes.js';
+import { save, useChange, useDeleteItemOf } from '../../lib/changes.js';
 
 export const useItems = () =>
   useQuery({ queryKey: ['learning', 'items'], queryFn: () => api('/learning/items') });
@@ -27,15 +27,4 @@ export const useDeleteNote = (item, note) =>
     'learning',
   );
 
-export function useDeleteItem(item) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => api(`/learning/items/${item.id}`, { method: 'DELETE' }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        // The deleted item's own page is still open, and must not ask for it again.
-        predicate: ({ queryKey: [area, , id] }) =>
-          area === 'dashboard' || (area === 'learning' && id !== item.id),
-      }),
-  });
-}
+export const useDeleteItem = (item) => useDeleteItemOf('learning', item);

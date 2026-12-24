@@ -100,7 +100,7 @@ export function TransactionsPage() {
           ))}
         </Field>
         <Link
-          to="/finance/categories"
+          to="/settings/categories"
           className="inline-flex min-h-11 items-center font-semibold text-primary"
         >
           Edit categories

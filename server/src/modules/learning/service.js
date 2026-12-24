@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
 import { plusDays, weekStart } from '../../lib/dates.js';
-import { fromPlainText, toPublicRichText } from '../../lib/richText.js';
+import * as notes from '../../lib/notes.js';
 import { HttpError } from '../../middleware/errors.js';
+import { requireType } from '../types/service.js';
 import { ITEM_TYPES, LearningItem, LearningSession } from './models.js';
 
 const noTime = { minutes: 0, count: 0, lastDate: null };
@@ -36,12 +37,6 @@ const toPublicItem = (item, time = noTime) => ({
   sessionCount: time.count,
   totalMinutes: time.minutes,
   lastSessionOn: time.lastDate,
-});
-
-const toPublicNote = (note) => ({
-  id: note.id,
-  body: note.body.length ? toPublicRichText(note.body) : fromPlainText(note.text ?? ''),
-  date: note.date,
 });
 
 const toPublicSession = (session) => ({
@@ -107,20 +102,19 @@ export async function getItem(userId, id) {
   };
   return {
     ...toPublicItem(item, time),
-    notes: item.notes
-      .map(toPublicNote)
-      .reverse()
-      .sort((a, b) => b.date.localeCompare(a.date)),
+    notes: notes.toPublicNotes(item.notes),
     sessions: sessions.map(toPublicSession),
   };
 }
 
 export async function createItem(userId, values) {
+  await requireType(userId, 'learning', values.type, ITEM_TYPES);
   return toPublicItem(await changeItem(new LearningItem({ userId }), values).save());
 }
 
 export async function updateItem(userId, id, values) {
   const item = await findItem(userId, id);
+  if (values.type) await requireType(userId, 'learning', values.type, ITEM_TYPES);
   await changeItem(item, values).save();
   return getItem(userId, id);
 }
@@ -132,32 +126,12 @@ export async function deleteItem(userId, id) {
   await item.deleteOne();
 }
 
-export async function addNote(userId, itemId, values) {
-  const item = await findItem(userId, itemId);
-  item.notes.push(values);
-  await item.save();
-  return toPublicNote(item.notes.at(-1));
-}
-
-async function findNote(userId, itemId, noteId) {
-  const item = await findItem(userId, itemId);
-  const note = item.notes.id(noteId);
-  if (!note) throw new HttpError(404, 'This note no longer exists.');
-  return { item, note };
-}
-
-export async function updateNote(userId, itemId, noteId, values) {
-  const { item, note } = await findNote(userId, itemId, noteId);
-  note.set(values);
-  await item.save();
-  return toPublicNote(note);
-}
-
-export async function deleteNote(userId, itemId, noteId) {
-  const { item, note } = await findNote(userId, itemId, noteId);
-  note.deleteOne();
-  await item.save();
-}
+export const addNote = async (userId, id, values) =>
+  notes.addNote(await findItem(userId, id), values);
+export const updateNote = async (userId, id, noteId, values) =>
+  notes.updateNote(await findItem(userId, id), noteId, values);
+export const deleteNote = async (userId, id, noteId) =>
+  notes.deleteNote(await findItem(userId, id), noteId);
 
 /** Finds the item a session is for, and stops sessions linking to anything else. */
 async function requireItem(userId, itemId) {
@@ -206,6 +180,7 @@ export async function getWeek(userId, date) {
   ]);
   const itemsById = new Map(items.map((item) => [item.id, item]));
   const typeOf = (session) => itemsById.get(String(session.itemId))?.type;
+  const customTypes = new Set(sessions.map(typeOf).filter((type) => !ITEM_TYPES.includes(type)));
   return {
     start,
     minutes: sumMinutes(sessions),
@@ -213,10 +188,12 @@ export async function getWeek(userId, date) {
       const day = plusDays(start, i);
       return { date: day, minutes: sumMinutes(sessions.filter((s) => s.date === day)) };
     }),
-    types: ITEM_TYPES.map((type) => ({
-      type,
-      minutes: sumMinutes(sessions.filter((session) => typeOf(session) === type)),
-    })).filter(({ minutes }) => minutes > 0),
+    types: [...ITEM_TYPES, ...customTypes]
+      .map((type) => ({
+        type,
+        minutes: sumMinutes(sessions.filter((session) => typeOf(session) === type)),
+      }))
+      .filter(({ minutes }) => minutes > 0),
     sessions: sessions.map((session) => ({
       ...toPublicSession(session),
       itemTitle: itemsById.get(String(session.itemId))?.title ?? '',

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { calendarDate } from '../../lib/dates.js';
-import { richText } from '../../lib/richText.js';
+import { itemType } from '../types/schemas.js';
 import { ITEM_STATUSES, ITEM_TYPES, MEASURES } from './models.js';
 
 const LARGEST = 100_000;
@@ -10,7 +10,7 @@ const completed = z
   .max(LARGEST, 'Enter a smaller number.');
 
 const itemFields = z.strictObject({
-  type: z.enum(ITEM_TYPES),
+  type: itemType(ITEM_TYPES),
   title: z.string().trim().min(1, 'Enter a title.').max(200, 'Use a shorter title.'),
   creator: z.string().trim().max(200, 'Use a shorter name.').optional(),
   status: z.enum(ITEM_STATUSES).optional(),
@@ -31,9 +31,6 @@ const itemFields = z.strictObject({
 });
 export const createItemSchema = itemFields;
 export const updateItemSchema = itemFields.partial();
-
-export const createNoteSchema = z.strictObject({ body: richText, date: calendarDate });
-export const updateNoteSchema = z.strictObject({ body: richText });
 
 const sessionFields = z.strictObject({
   itemId: z.string().regex(/^[0-9a-f]{24}$/i, 'Choose what you worked on.'),

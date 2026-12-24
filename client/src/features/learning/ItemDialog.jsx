@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
-import { kinds, measureOf, measures, statuses } from './kinds.js';
+import { measureOf, measures, statuses, useKinds } from './kinds.js';
 import { ProgressFields } from './ProgressFields.jsx';
 import { useDeleteItem, useSaveItem } from './queries.js';
 
 /** Adds something to learn, or edits the item given. */
 export function ItemDialog({ item, type: firstType = 'book', onClose, onDeleted }) {
+  const { kindOf, kindChoices } = useKinds();
   const [type, setType] = useState(item?.type ?? firstType);
   const [chosenMeasure, setChosenMeasure] = useState(item?.measure);
   const [total, setTotal] = useState(item?.total ?? null);
   const [completed, setCompleted] = useState(item?.completed ?? 0);
   const remove = useDeleteItem(item);
-  const kind = kinds[type];
+  const kind = kindOf(type);
   const measure = measureOf({ type, measure: chosenMeasure });
 
   /** Changes the type or measure. Figures only carry over if they still count the same thing. */
@@ -40,7 +41,7 @@ export function ItemDialog({ item, type: firstType = 'book', onClose, onDeleted 
 
   return (
     <FormDialog
-      title={item ? `Edit ${kinds[item.type].label.toLowerCase()}` : 'Add to your library'}
+      title={item ? `Edit ${kindOf(item.type).label.toLowerCase()}` : 'Add to your library'}
       mutation={useSaveItem(item)}
       readForm={readForm}
       onClose={onClose}
@@ -67,9 +68,10 @@ export function ItemDialog({ item, type: firstType = 'book', onClose, onDeleted 
               label="Type"
               value={type}
               onChange={(event) => change({ type: event.target.value, measure: chosenMeasure })}
+              hint="Add your own in Settings."
               error={errors.type}
             >
-              {Object.entries(kinds).map(([value, { label }]) => (
+              {kindChoices(item?.type).map(([value, { label }]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>

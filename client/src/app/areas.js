@@ -1,6 +1,14 @@
-import { BookOpen, ChartLine, HeartPulse, ListChecks, Sun, Wallet } from 'lucide-react';
+import {
+  BookOpen,
+  ChartLine,
+  Clapperboard,
+  HeartPulse,
+  ListChecks,
+  Sun,
+  Wallet,
+} from 'lucide-react';
 
-/** The six modules, in navigation order. `text` and `bar` are each area's colour. */
+/** The modules, in navigation order. `text` and `bar` are each area's colour. */
 export const areas = [
   {
     path: '/',
@@ -36,6 +44,13 @@ export const areas = [
     icon: HeartPulse,
     text: 'text-area-lifestyle',
     bar: 'bg-area-lifestyle',
+  },
+  {
+    path: '/entertainment',
+    label: 'Entertainment',
+    icon: Clapperboard,
+    text: 'text-area-entertainment',
+    bar: 'bg-area-entertainment',
   },
   {
     path: '/analytics',
