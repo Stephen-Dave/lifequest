@@ -11,6 +11,8 @@ const categorySchema = new mongoose.Schema(
     userId,
     name: { type: String, required: true },
     type: { type: String, enum: ['income', 'expense'], required: true },
+    // Set on the starting categories, so each is given once and can then be renamed.
+    starter: { type: String },
     archived: { type: Boolean, default: false },
   },
   { timestamps: true },

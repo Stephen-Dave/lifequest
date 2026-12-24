@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { plusDays, weekStart } from '../../lib/dates.js';
+import { fromPlainText, toPublicRichText } from '../../lib/richText.js';
 import { HttpError } from '../../middleware/errors.js';
 import { ITEM_TYPES, LearningItem, LearningSession } from './models.js';
 
@@ -28,6 +29,7 @@ const toPublicItem = (item, time = noTime) => ({
   creator: item.creator,
   status: item.status,
   progress: itemProgress(item),
+  measure: item.measure,
   total: item.total,
   completed: item.completed,
   noteCount: item.notes.length,
@@ -36,7 +38,11 @@ const toPublicItem = (item, time = noTime) => ({
   lastSessionOn: time.lastDate,
 });
 
-const toPublicNote = (note) => ({ id: note.id, text: note.text, date: note.date });
+const toPublicNote = (note) => ({
+  id: note.id,
+  body: note.body.length ? toPublicRichText(note.body) : fromPlainText(note.text ?? ''),
+  date: note.date,
+});
 
 const toPublicSession = (session) => ({
   id: session.id,

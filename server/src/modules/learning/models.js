@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
+import { richTextField } from '../../lib/richText.js';
 
 export const ITEM_TYPES = ['book', 'article', 'podcast', 'video', 'course', 'skill', 'music'];
+export const MEASURES = ['pages', 'chapters', 'modules', 'classes', 'time', 'percent'];
 export const ITEM_STATUSES = ['planned', 'active', 'done'];
 
 const itemSchema = new mongoose.Schema(
@@ -12,10 +14,12 @@ const itemSchema = new mongoose.Schema(
     status: { type: String, enum: ITEM_STATUSES, default: 'planned' },
     // A percentage entered by hand, or null. Not used once there is a total to work it out from.
     progress: { type: Number, default: null },
-    // Pages for a book, minutes for a podcast or video.
+    // What the total counts, or null for the usual one for the type. Time is in minutes.
+    measure: { type: String, enum: [...MEASURES, null], default: null },
     total: { type: Number, default: null },
     completed: { type: Number, default: 0 },
-    notes: [{ text: String, date: String }],
+    // Notes written before formatting was added have `text` and no `body`.
+    notes: [{ text: String, body: richTextField, date: String }],
   },
   { timestamps: true },
 );

@@ -1,33 +1,41 @@
 import { useState } from 'react';
-import { DurationField } from '../../components/DurationField.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
-import { kinds, statuses } from './kinds.js';
+import { kinds, measureOf, measures, statuses } from './kinds.js';
+import { ProgressFields } from './ProgressFields.jsx';
 import { useDeleteItem, useSaveItem } from './queries.js';
-
-const readNumber = ({ target }) => (target.value === '' ? null : Number(target.value));
 
 /** Adds something to learn, or edits the item given. */
 export function ItemDialog({ item, type: firstType = 'book', onClose, onDeleted }) {
   const [type, setType] = useState(item?.type ?? firstType);
+  const [chosenMeasure, setChosenMeasure] = useState(item?.measure);
   const [total, setTotal] = useState(item?.total ?? null);
   const [completed, setCompleted] = useState(item?.completed ?? 0);
   const remove = useDeleteItem(item);
   const kind = kinds[type];
+  const measure = measureOf({ type, measure: chosenMeasure });
+
+  /** Changes the type or measure. Figures only carry over if they still count the same thing. */
+  function change(next) {
+    if (measureOf(next) !== measure) {
+      const isOriginal = item && measureOf(next) === measureOf(item);
+      setTotal(isOriginal ? item.total : null);
+      setCompleted(isOriginal ? item.completed : 0);
+    }
+    setType(next.type);
+    setChosenMeasure(next.measure);
+  }
   const hasHistory = item && item.sessionCount + item.noteCount > 0;
 
   function readForm(data) {
     const { title, creator = '', status, progress = '' } = Object.fromEntries(data);
     const values = { type, title, creator, status };
-    if (kind.measure === 'pages' || kind.measure === 'time') {
-      return { ...values, total, completed: total === null ? 0 : (completed ?? 0) };
+    if (!measure) return { ...values, progress: null, total: null, completed: 0 };
+    if (measure === 'percent') {
+      const percent = progress === '' ? null : Number(progress);
+      return { ...values, measure, progress: percent, total: null, completed: 0 };
     }
-    return {
-      ...values,
-      progress: progress === '' ? null : Number(progress),
-      total: null,
-      completed: 0,
-    };
+    return { ...values, measure, total, completed: total === null ? 0 : (completed ?? 0) };
   }
 
   return (
@@ -58,7 +66,7 @@ export function ItemDialog({ item, type: firstType = 'book', onClose, onDeleted 
               as="select"
               label="Type"
               value={type}
-              onChange={(event) => setType(event.target.value)}
+              onChange={(event) => change({ type: event.target.value, measure: chosenMeasure })}
               error={errors.type}
             >
               {Object.entries(kinds).map(([value, { label }]) => (
@@ -89,45 +97,32 @@ export function ItemDialog({ item, type: firstType = 'book', onClose, onDeleted 
               error={errors.creator}
             />
           )}
-          {kind.measure === 'pages' && (
-            <div className="grid grid-cols-2 gap-4">
-              <Field
-                label="Page reached"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                value={completed ?? ''}
-                onChange={(event) => setCompleted(readNumber(event))}
-                error={errors.completed}
-              />
-              <Field
-                label="Total pages (optional)"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                value={total ?? ''}
-                onChange={(event) => setTotal(readNumber(event))}
-                error={errors.total}
-              />
-            </div>
+          {kind.measures?.length > 1 && (
+            <Field
+              as="select"
+              label="Track progress by"
+              value={measure}
+              onChange={(event) => change({ type, measure: event.target.value })}
+              error={errors.measure}
+            >
+              {kind.measures.map((value) => (
+                <option key={value} value={value}>
+                  {measures[value].name}
+                </option>
+              ))}
+            </Field>
           )}
-          {kind.measure === 'time' && (
-            <div className="grid gap-5 sm:grid-cols-2">
-              <DurationField
-                label="Run time (optional)"
-                value={total}
-                onChange={setTotal}
-                error={errors.total}
-              />
-              <DurationField
-                label="Reached so far"
-                value={completed}
-                onChange={setCompleted}
-                error={errors.completed}
-              />
-            </div>
+          {measure && measure !== 'percent' && (
+            <ProgressFields
+              measure={measure}
+              total={total}
+              completed={completed}
+              onTotal={setTotal}
+              onCompleted={setCompleted}
+              errors={errors}
+            />
           )}
-          {kind.measure === 'percent' && (
+          {measure === 'percent' && (
             <Field
               label="Progress, in percent (optional)"
               name="progress"

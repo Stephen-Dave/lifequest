@@ -18,6 +18,9 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1 } },
 });
 
+// Unsaved writing is kept while the app is open.
+queryClient.setQueryDefaults(['draft'], { gcTime: Infinity });
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

@@ -1,4 +1,4 @@
-import { ArrowLeft, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '../../components/Button.jsx';
@@ -6,12 +6,12 @@ import { Card } from '../../components/Card.jsx';
 import { FormError } from '../../components/FormError.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { QueryStatus } from '../../components/QueryStatus.jsx';
-import { describeDay, useToday } from '../../lib/dates.js';
+import { useToday } from '../../lib/dates.js';
 import { formatMinutes } from '../../lib/minutes.js';
 import { ItemDialog } from './ItemDialog.jsx';
 import { ItemProgress } from './ItemProgress.jsx';
-import { kinds, showsProgress, statuses } from './kinds.js';
-import { NoteDialog } from './NoteDialog.jsx';
+import { kinds, measureOf, measures, showsProgress, statuses } from './kinds.js';
+import { Notes } from './Notes.jsx';
 import { ProgressForm } from './ProgressForm.jsx';
 import { useItem, useSaveItem } from './queries.js';
 import { SessionDialog } from './SessionDialog.jsx';
@@ -20,8 +20,8 @@ import { SessionList } from './SessionList.jsx';
 function Overview({ item, onLog }) {
   const save = useSaveItem(item);
   const isActive = item.status === 'active';
-  const { measure } = kinds[item.type];
-  // Pages and time need a total first, which is set by editing the item.
+  const measure = measureOf(item);
+  // Everything but a percentage needs a total first, which is set by editing the item.
   const canUpdate = measure === 'percent' || (measure && item.total);
   const next = isActive ? ['done', 'Mark as finished'] : ['active', 'Start'];
   if (item.status === 'done') next[1] = 'Pick up again';
@@ -49,8 +49,9 @@ function Overview({ item, onLog }) {
       )}
       {isActive && measure && !canUpdate && (
         <p className="mt-4 text-sm text-muted">
-          Choose Edit to add the {measure === 'time' ? 'run time' : 'number of pages'}, and progress
-          is worked out for you.
+          Choose Edit to add the{' '}
+          {measure === 'time' ? 'run time' : `number of ${measures[measure].noun}`}, and progress is
+          worked out for you.
         </p>
       )}
       <FormError
@@ -75,48 +76,10 @@ function Overview({ item, onLog }) {
   );
 }
 
-function Notes({ notes, today, onOpen }) {
-  return (
-    <section>
-      <div className="mb-3 flex items-center justify-between gap-4">
-        <h2 className="text-lg font-semibold">Notes</h2>
-        <Button variant="quiet" onClick={() => onOpen({})}>
-          <Plus aria-hidden className="size-4" />
-          Add note
-        </Button>
-      </div>
-      {notes.length === 0 ? (
-        <Card className="text-muted">Keep ideas, quotes and thoughts here as you go.</Card>
-      ) : (
-        <ul className="space-y-3">
-          {notes.map((note) => (
-            <li key={note.id}>
-              <Card>
-                <div className="-mt-2 -mr-2 flex items-center justify-between">
-                  <p className="text-sm text-muted">{describeDay(note.date, today)}</p>
-                  <button
-                    type="button"
-                    aria-label={`Edit note from ${describeDay(note.date, today)}`}
-                    onClick={() => onOpen({ note })}
-                    className="grid size-11 place-items-center rounded-control hover:bg-raised"
-                  >
-                    <Pencil aria-hidden className="size-4" />
-                  </button>
-                </div>
-                <p className="max-w-prose whitespace-pre-wrap wrap-anywhere">{note.text}</p>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
 function Item({ item }) {
   const today = useToday();
   const navigate = useNavigate();
-  // What is open in a dialog: its `type`, and the note or session being edited, if any.
+  // What is open in a dialog: its `type`, and the session being edited, if any.
   const [open, setOpen] = useState(null);
   const close = () => setOpen(null);
   const kind = kinds[item.type];
@@ -150,11 +113,7 @@ function Item({ item }) {
           )}
         </div>
         <div className="min-w-0">
-          <Notes
-            notes={item.notes}
-            today={today}
-            onOpen={({ note }) => setOpen({ type: 'note', note })}
-          />
+          <Notes item={item} today={today} />
         </div>
       </div>
 
@@ -167,9 +126,6 @@ function Item({ item }) {
       )}
       {open?.type === 'session' && (
         <SessionDialog session={open.session} itemId={item.id} today={today} onClose={close} />
-      )}
-      {open?.type === 'note' && (
-        <NoteDialog item={item} note={open.note} today={today} onClose={close} />
       )}
     </>
   );

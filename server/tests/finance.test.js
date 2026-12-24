@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { Category } from '../src/modules/finance/models.js';
 import { useSignedInPeople } from './helpers.js';
 
 const people = useSignedInPeople('finance');
@@ -196,8 +197,22 @@ describe('categories', () => {
   it('starts with one set, even when asked twice at once', async () => {
     await Promise.all([get('categories'), get('categories')]);
     const names = (await get('categories')).map((entry) => `${entry.type} ${entry.name}`);
-    expect(names).toHaveLength(13);
-    expect(new Set(names).size).toBe(13);
+    expect(names).toHaveLength(14);
+    expect(new Set(names).size).toBe(14);
+  });
+
+  it('gives stocks and shares once to someone who already had categories', async () => {
+    await get('categories');
+    const id = await category('Stocks and shares');
+    await Category.updateMany({}, { $unset: { starter: 1 } });
+    await Category.deleteOne({ _id: id });
+    const names = async () => (await get('categories')).map((entry) => entry.name);
+    expect(await names()).toContain('Stocks and shares');
+
+    const path = `${url}/categories/${await category('Stocks and shares')}`;
+    await people.one.patch(path).send({ name: 'Investments' }).expect(200);
+    expect(await names()).not.toContain('Stocks and shares');
+    expect(await names()).toHaveLength(14);
   });
 
   it('refuses a repeated name, and keeps history when archived', async () => {

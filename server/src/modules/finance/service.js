@@ -4,6 +4,9 @@ import { HttpError } from '../../middleware/errors.js';
 import { getUser } from '../auth/service.js';
 import { Budget, Category, SavingsGoal, Transaction } from './models.js';
 
+// Added after some people already had their starting set, so it is offered to everyone once.
+const LATER_STARTER = 'Stocks and shares';
+
 const STARTER_CATEGORIES = {
   income: ['Salary', 'Business', 'Gifts', 'Other income'],
   expense: [
@@ -15,6 +18,7 @@ const STARTER_CATEGORIES = {
     'Health',
     'Shopping',
     'Fun',
+    LATER_STARTER,
     'Other',
   ],
 };
@@ -44,21 +48,26 @@ async function findOwn(Model, userId, id, name) {
 
 const toPublicCategory = ({ id, name, type, archived }) => ({ id, name, type, archived });
 
-/** Every category, by name. A person with none yet is given a starting set to edit. */
+/** Gives a person the starting categories they have not had yet. */
+async function addStarters(userId) {
+  if (await Category.exists({ userId, starter: LATER_STARTER })) return;
+  const isNew = !(await Category.exists({ userId }));
+  const starters = Object.entries(STARTER_CATEGORIES).flatMap(([type, names]) =>
+    names.filter((name) => isNew || name === LATER_STARTER).map((name) => ({ userId, type, name })),
+  );
+  // Upserts, so two requests at once cannot add the set twice.
+  await Category.init();
+  await Category.bulkWrite(
+    starters.map((filter) => ({
+      updateOne: { filter, update: { $set: { starter: filter.name } }, upsert: true },
+    })),
+    { ordered: false },
+  );
+}
+
+/** Every category, by name. */
 export async function listCategories(userId) {
-  if (!(await Category.exists({ userId }))) {
-    const starters = Object.entries(STARTER_CATEGORIES).flatMap(([type, names]) =>
-      names.map((name) => ({ userId, type, name })),
-    );
-    // Upserts, so two requests at once cannot add the set twice.
-    await Category.init();
-    await Category.bulkWrite(
-      starters.map((starter) => ({
-        updateOne: { filter: starter, update: { $setOnInsert: starter }, upsert: true },
-      })),
-      { ordered: false },
-    );
-  }
+  await addStarters(userId);
   const categories = await Category.find({ userId });
   return categories.map(toPublicCategory).sort((a, b) => a.name.localeCompare(b.name));
 }

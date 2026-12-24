@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Button } from '../../components/Button.jsx';
 import { DurationField } from '../../components/DurationField.jsx';
-import { kinds } from './kinds.js';
+import { measureOf, measures } from './kinds.js';
 
 /** Updates how far an item has got, in the way its kind is measured. */
 export function ProgressForm({ item, save }) {
-  const isTime = kinds[item.type].measure === 'time';
+  const isTime = measureOf(item) === 'time';
   const field = item.total ? 'completed' : 'progress';
   const [value, setValue] = useState(item[field]);
-  const label = { completed: 'Page reached', progress: 'Progress, in percent' }[field];
+  const label = measures[item.total ? measureOf(item) : 'percent'].completedLabel;
 
   return (
     <form

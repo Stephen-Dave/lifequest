@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DurationField } from '../../components/DurationField.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
-import { kinds, statuses } from './kinds.js';
+import { describeProgress, measureOf, measures, statuses } from './kinds.js';
 import { useDeleteSession, useItems, useSaveSession } from './queries.js';
 
 /** Records time, or edits the session given. `itemId` is chosen to begin with. */
@@ -17,7 +17,7 @@ export function SessionDialog({ session, itemId: firstItemId, today, onClose }) 
   const itemId = chosenId ?? items[0]?.id ?? '';
   const item = items.find(({ id }) => id === itemId);
   const tracksPosition = !session && Boolean(item?.total) && item.status !== 'done';
-  const isTime = tracksPosition && kinds[item.type].measure === 'time';
+  const isTime = tracksPosition && measureOf(item) === 'time';
   // Half an hour of a podcast moves it on by half an hour, unless told otherwise.
   const completed =
     reached !== undefined || !isTime
@@ -102,7 +102,7 @@ export function SessionDialog({ session, itemId: firstItemId, today, onClose }) 
           )}
           {tracksPosition && !isTime && (
             <Field
-              label="Page reached (optional)"
+              label={`${measures[measureOf(item)].completedLabel} (optional)`}
               name="completed"
               type="number"
               inputMode="numeric"
@@ -112,7 +112,7 @@ export function SessionDialog({ session, itemId: firstItemId, today, onClose }) 
               onChange={(event) =>
                 setReached(event.target.value === '' ? null : Number(event.target.value))
               }
-              hint={`You were on page ${item.completed} of ${item.total}.`}
+              hint={`So far: ${describeProgress(item)}.`}
               error={errors.completed}
             />
           )}
