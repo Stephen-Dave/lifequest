@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { handleErrors, notFound } from './middleware/errors.js';
 import { requireUser } from './middleware/requireUser.js';
 import { authRoutes } from './modules/auth/routes.js';
+import { dashboardRoutes } from './modules/dashboard/routes.js';
 import { goalsRoutes } from './modules/goals/routes.js';
 import { habitsRoutes } from './modules/habits/routes.js';
 import { tasksRoutes } from './modules/tasks/routes.js';
@@ -52,6 +53,7 @@ export function createApp({ config, mongoClient, maxFailedAttempts }) {
   app.use('/api/tasks', requireUser, tasksRoutes());
   app.use('/api/habits', requireUser, habitsRoutes());
   app.use('/api/goals', requireUser, goalsRoutes());
+  app.use('/api/dashboard', requireUser, dashboardRoutes());
 
   app.use(notFound);
   app.use(handleErrors);

@@ -8,8 +8,6 @@ export const areas = [
     icon: Sun,
     text: 'text-area-core',
     bar: 'bg-area-core',
-    emptyTitle: 'Your day will come together here',
-    empty: 'The dashboard is the next thing to be built. Until then, plan your day under Tasks.',
   },
   {
     path: '/tasks',

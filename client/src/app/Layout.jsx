@@ -1,12 +1,18 @@
-import { Menu, X } from 'lucide-react';
-import { useRef } from 'react';
+import { Menu, Plus, X } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { Button } from '../components/Button.jsx';
 import { Logo } from '../components/Logo.jsx';
 import { AccountControls } from './AccountControls.jsx';
 import { areas } from './areas.js';
+import { QuickAdd } from './QuickAdd.jsx';
 
-const onPhoneBar = areas.slice(0, 4);
-const inPhoneMenu = areas.slice(4);
+// Today and Tasks, then the Add button, then Learning. The rest are under More.
+const beforeAdd = areas.slice(0, 2);
+const afterAdd = areas.slice(2, 3);
+const inPhoneMenu = areas.slice(3);
+
+const barItem = 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs';
 
 function SideLink({ area, onClick }) {
   const Icon = area.icon;
@@ -27,10 +33,29 @@ function SideLink({ area, onClick }) {
   );
 }
 
-function PhoneBar() {
+function BarLink({ area }) {
+  return (
+    <NavLink
+      to={area.path}
+      end={area.path === '/'}
+      className={({ isActive }) =>
+        `${barItem} relative ${isActive ? 'font-semibold' : 'text-muted'}`
+      }
+    >
+      {({ isActive }) => (
+        <>
+          {isActive && <span className={`absolute top-0 h-0.5 w-10 rounded-full ${area.bar}`} />}
+          <area.icon aria-hidden className={`size-5 ${isActive ? area.text : ''}`} />
+          {area.label}
+        </>
+      )}
+    </NavLink>
+  );
+}
+
+function PhoneBar({ onAdd }) {
   const menu = useRef(null);
   const closeMenu = () => menu.current.close();
-  const item = 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs';
 
   return (
     <>
@@ -38,30 +63,22 @@ function PhoneBar() {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        {onPhoneBar.map((area) => (
-          <NavLink
-            key={area.path}
-            to={area.path}
-            end={area.path === '/'}
-            className={({ isActive }) =>
-              `${item} relative ${isActive ? 'font-semibold' : 'text-muted'}`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                {isActive && (
-                  <span className={`absolute top-0 h-0.5 w-10 rounded-full ${area.bar}`} />
-                )}
-                <area.icon aria-hidden className={`size-5 ${isActive ? area.text : ''}`} />
-                {area.label}
-              </>
-            )}
-          </NavLink>
+        {beforeAdd.map((area) => (
+          <BarLink key={area.path} area={area} />
+        ))}
+        <button type="button" aria-haspopup="dialog" className={barItem} onClick={onAdd}>
+          <span className="grid h-7 w-11 place-items-center rounded-full bg-primary text-on-primary">
+            <Plus aria-hidden className="size-5" />
+          </span>
+          Add
+        </button>
+        {afterAdd.map((area) => (
+          <BarLink key={area.path} area={area} />
         ))}
         <button
           type="button"
           aria-haspopup="dialog"
-          className={`${item} text-muted`}
+          className={`${barItem} text-muted`}
           onClick={() => menu.current.showModal()}
         >
           <Menu aria-hidden className="size-5" />
@@ -101,6 +118,9 @@ function PhoneBar() {
 }
 
 export function Layout() {
+  const [isAdding, setIsAdding] = useState(false);
+  const startAdding = () => setIsAdding(true);
+
   return (
     <div className="lg:grid lg:grid-cols-[16rem_1fr]">
       <a
@@ -113,6 +133,10 @@ export function Layout() {
         <div className="px-2 pt-2 pb-6">
           <Logo />
         </div>
+        <Button onClick={startAdding} className="mb-4">
+          <Plus aria-hidden className="size-5" />
+          Add
+        </Button>
         <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
           {areas.map((area) => (
             <SideLink key={area.path} area={area} />
@@ -127,7 +151,8 @@ export function Layout() {
       >
         <Outlet />
       </main>
-      <PhoneBar />
+      <PhoneBar onAdd={startAdding} />
+      <QuickAdd isOpen={isAdding} onClose={() => setIsAdding(false)} />
       <ScrollRestoration />
     </div>
   );

@@ -7,7 +7,10 @@ function useChange(mutationFn, ...lists) {
   return useMutation({
     mutationFn,
     onSuccess: () =>
-      Promise.all(lists.map((list) => queryClient.invalidateQueries({ queryKey: [list] }))),
+      Promise.all(
+        // The dashboard is drawn from every list.
+        [...lists, 'dashboard'].map((list) => queryClient.invalidateQueries({ queryKey: [list] })),
+      ),
   });
 }
 
@@ -38,6 +41,10 @@ export const useHabits = (today) =>
     // Keep yesterday's list on screen while a new day loads.
     placeholderData: (previous) => previous,
   });
+/** The routine names in use, in the order they were created. */
+export const listRoutines = (habits) => [
+  ...new Set(habits.filter((h) => h.routine && !h.archived).map((h) => h.routine)),
+];
 export const useSaveHabit = (habit) => useChange(save('/habits', habit), 'habits');
 export const useLogHabit = (habit) =>
   useChange(

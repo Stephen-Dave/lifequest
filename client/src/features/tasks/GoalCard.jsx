@@ -4,15 +4,9 @@ import { Card } from '../../components/Card.jsx';
 import { CheckCircle } from '../../components/CheckCircle.jsx';
 import { FormError } from '../../components/FormError.jsx';
 import { formatDay } from '../../lib/dates.js';
+import { GoalProgress } from './GoalProgress.jsx';
+import { goalAreas } from './goalAreas.js';
 import { useSaveGoal } from './queries.js';
-
-const areas = {
-  personal: { label: 'Personal', dot: 'bg-area-core' },
-  learning: { label: 'Learning', dot: 'bg-area-learning' },
-  finance: { label: 'Finance', dot: 'bg-area-finance' },
-  lifestyle: { label: 'Lifestyle', dot: 'bg-area-lifestyle' },
-};
-const number = new Intl.NumberFormat('en-KE');
 
 function UpdateAmount({ goal, save }) {
   return (
@@ -45,7 +39,7 @@ function UpdateAmount({ goal, save }) {
 
 export function GoalCard({ goal, onEdit }) {
   const save = useSaveGoal(goal);
-  const area = areas[goal.area];
+  const area = goalAreas[goal.area];
   const isDone = goal.status === 'done';
 
   const toggleMilestone = (index, done) =>
@@ -74,25 +68,7 @@ export function GoalCard({ goal, onEdit }) {
 
       {goal.progress !== null && (
         <div className="mt-4">
-          <div className="mb-1.5 flex justify-between gap-3 text-sm">
-            <span className="text-muted">
-              {goal.target
-                ? `${number.format(goal.current)} of ${number.format(goal.target)} ${goal.unit}`
-                : `${goal.milestones.filter((m) => m.done).length} of ${goal.milestones.length} milestones`}
-            </span>
-            <span className="font-semibold">{goal.progress}%</span>
-          </div>
-          <div
-            role="progressbar"
-            aria-label={`Progress for ${goal.title}`}
-            aria-valuenow={goal.progress}
-            className="h-2 overflow-hidden rounded-full bg-raised"
-          >
-            <div
-              className={`h-full rounded-full transition-[width] duration-200 ${area.dot}`}
-              style={{ width: `${goal.progress}%` }}
-            />
-          </div>
+          <GoalProgress goal={goal} />
         </div>
       )}
 

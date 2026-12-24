@@ -41,6 +41,12 @@ export async function listGoals(userId) {
   return (await Goal.find({ userId }).sort({ createdAt: 1 })).map(toPublicGoal);
 }
 
+/** Goals still being worked on, with the nearest target dates first. */
+export async function getActiveGoals(userId) {
+  const goals = (await listGoals(userId)).filter((goal) => goal.status === 'active');
+  return goals.sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'));
+}
+
 export async function createGoal(userId, values) {
   return toPublicGoal(await Goal.create({ ...values, userId }));
 }

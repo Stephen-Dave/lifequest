@@ -3,6 +3,7 @@ import { ErrorScreen } from '../components/StatusScreen.jsx';
 import { SignedInOnly, SignedOutOnly } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { RegisterPage } from '../features/auth/RegisterPage.jsx';
+import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
 import { GoalsPage } from '../features/tasks/GoalsPage.jsx';
 import { HabitsPage } from '../features/tasks/HabitsPage.jsx';
 import { TasksLayout } from '../features/tasks/TasksLayout.jsx';
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
           {
             element: <Layout />,
             children: [
+              { path: '/', element: <DashboardPage /> },
               {
                 path: '/tasks',
                 element: <TasksLayout />,

@@ -6,6 +6,12 @@ import { useToggleTask } from './queries.js';
 
 const repeats = { daily: 'Every day', weekly: 'Every week', monthly: 'Every month' };
 
+function describeCompletion(day, today) {
+  const name = describeDay(day, today);
+  // "Done today", but "Done Tue 22 Dec".
+  return `Done ${name.includes(' ') ? name : name.toLowerCase()}`;
+}
+
 function Detail({ icon: Icon, children }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-1">
@@ -40,7 +46,7 @@ export function TaskRow({ task, today, goalTitle, onEdit }) {
         </span>
         <span className="mt-0.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted empty:hidden">
           {isDone && (
-            <Detail icon={CalendarDays}>Done {describeDay(task.completedOn, today)}</Detail>
+            <Detail icon={CalendarDays}>{describeCompletion(task.completedOn, today)}</Detail>
           )}
           {!isDone && task.dueDate && (
             <Detail icon={CalendarDays}>{describeDay(task.dueDate, today)}</Detail>

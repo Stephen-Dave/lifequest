@@ -1,0 +1,205 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { Button } from '../../components/Button.jsx';
+import { Card } from '../../components/Card.jsx';
+import { CheckCircle } from '../../components/CheckCircle.jsx';
+import { FormError } from '../../components/FormError.jsx';
+import { PageHeader } from '../../components/PageHeader.jsx';
+import { QueryStatus } from '../../components/QueryStatus.jsx';
+import { api } from '../../lib/api.js';
+import { formatDay, useToday } from '../../lib/dates.js';
+import { useUser } from '../auth/queries.js';
+import { GoalDialog } from '../tasks/GoalDialog.jsx';
+import { GoalProgress } from '../tasks/GoalProgress.jsx';
+import { HabitDialog } from '../tasks/HabitDialog.jsx';
+import { describeSchedule, Streak } from '../tasks/HabitRow.jsx';
+import { useLogHabit } from '../tasks/queries.js';
+import { TaskDialog } from '../tasks/TaskDialog.jsx';
+import { TaskRow } from '../tasks/TaskRow.jsx';
+import { HabitWeek } from './HabitWeek.jsx';
+import { ProgressRing } from './ProgressRing.jsx';
+
+const GOALS_SHOWN = 4;
+
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  return hour < 17 ? 'Good afternoon' : 'Good evening';
+}
+
+/** A titled card. `to` links to the page with the full list. */
+function Section({ title, to, children }) {
+  return (
+    <section>
+      <div className="mb-2 flex items-center justify-between gap-4">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        {to && (
+          <Link
+            to={to}
+            aria-label={`See all: ${title}`}
+            className="-my-2 inline-flex min-h-11 items-center px-1 text-sm font-semibold text-primary"
+          >
+            See all
+          </Link>
+        )}
+      </div>
+      <Card className="px-3! py-2!">{children}</Card>
+    </section>
+  );
+}
+
+function EmptyNote({ children, actionLabel, onAction }) {
+  return (
+    <div className="space-y-3 px-2 py-4 text-muted">
+      <p>{children}</p>
+      {onAction && (
+        <Button variant="quiet" className="text-ink" onClick={onAction}>
+          {actionLabel}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function HabitToday({ habit, today }) {
+  const log = useLogHabit(habit);
+  const isDone = habit.recentDates.includes(today);
+  return (
+    <li className="flex items-start gap-1 py-1.5">
+      <CheckCircle
+        label={`${habit.name}, today`}
+        checked={log.isPending ? log.variables.done : isDone}
+        disabled={log.isPending}
+        onChange={(done) => log.mutate({ date: today, done })}
+      />
+      <div className="min-w-0 flex-1 px-2 py-1.5">
+        <p className="wrap-anywhere">{habit.name}</p>
+        <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-muted">
+          {habit.routine && <span>{habit.routine}</span>}
+          {habit.frequency !== 'daily' && <span>{describeSchedule(habit)}</span>}
+          <Streak habit={habit} />
+        </p>
+        <FormError error={log.error} />
+      </div>
+    </li>
+  );
+}
+
+function Day({ data, today }) {
+  // What is open in a dialog: { task }, or { add: 'task' | 'habit' | 'goal' }.
+  const [open, setOpen] = useState({});
+  const close = () => setOpen({});
+  const { tasks, habits, goals } = data;
+
+  const goalTitles = new Map(goals.map((goal) => [goal.id, goal.title]));
+  const renderTask = (task) => (
+    <TaskRow
+      key={task.id}
+      task={task}
+      today={today}
+      goalTitle={goalTitles.get(task.goalId)}
+      onEdit={(chosen) => setOpen({ task: chosen })}
+    />
+  );
+  const hasPlannedWeek = habits.week.some((day) => day.planned > 0);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr] lg:gap-8">
+      <div className="min-w-0 space-y-6">
+        <Section title="Tasks" to="/tasks">
+          {tasks.today.length ? (
+            <ul className="divide-y divide-line">{tasks.today.map(renderTask)}</ul>
+          ) : (
+            <EmptyNote actionLabel="Add a task" onAction={() => setOpen({ add: 'task' })}>
+              Nothing is due today. Enjoy the space, or plan something.
+            </EmptyNote>
+          )}
+        </Section>
+        <Section title="Habits" to="/tasks/habits">
+          {habits.today.length ? (
+            <ul className="divide-y divide-line">
+              {habits.today.map((habit) => (
+                <HabitToday key={habit.id} habit={habit} today={today} />
+              ))}
+            </ul>
+          ) : (
+            <EmptyNote actionLabel="Add a habit" onAction={() => setOpen({ add: 'habit' })}>
+              No habits are planned for today.
+            </EmptyNote>
+          )}
+        </Section>
+      </div>
+
+      <div className="min-w-0 space-y-6">
+        <Section title="Coming up">
+          {tasks.upcoming.length ? (
+            <ul className="divide-y divide-line">{tasks.upcoming.map(renderTask)}</ul>
+          ) : (
+            <EmptyNote>Nothing is due in the next seven days.</EmptyNote>
+          )}
+        </Section>
+        <Section title="Goals" to="/tasks/goals">
+          {goals.length ? (
+            <ul className="space-y-5 px-2 py-3">
+              {goals.slice(0, GOALS_SHOWN).map((goal) => (
+                <li key={goal.id}>
+                  <p className="mb-1 font-semibold wrap-anywhere">{goal.title}</p>
+                  {goal.progress !== null && <GoalProgress goal={goal} />}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyNote actionLabel="Add a goal" onAction={() => setOpen({ add: 'goal' })}>
+              Choose something to work towards.
+            </EmptyNote>
+          )}
+        </Section>
+        {hasPlannedWeek && (
+          <Section title="Habits, last seven days">
+            <div className="px-2 py-3">
+              <HabitWeek week={habits.week} />
+            </div>
+          </Section>
+        )}
+      </div>
+
+      {(open.task || open.add === 'task') && (
+        <TaskDialog task={open.task} today={today} onClose={close} />
+      )}
+      {open.add === 'habit' && <HabitDialog today={today} onClose={close} />}
+      {open.add === 'goal' && <GoalDialog onClose={close} />}
+    </div>
+  );
+}
+
+/** Today's tasks and habits together, or null when there are none. */
+function countToday({ tasks, habits }, today) {
+  const total = tasks.today.length + habits.today.length;
+  const done =
+    tasks.today.filter((task) => task.status === 'done').length +
+    habits.today.filter((habit) => habit.recentDates.includes(today)).length;
+  return total ? { done, total } : null;
+}
+
+export function DashboardPage() {
+  const today = useToday();
+  const { data: user } = useUser();
+  const query = useQuery({
+    queryKey: ['dashboard', today],
+    queryFn: () => api(`/dashboard?date=${today}`),
+  });
+  const count = query.data && countToday(query.data, today);
+
+  return (
+    <>
+      <PageHeader
+        title="Today"
+        heading={`${greeting()}, ${user?.name.split(' ')[0]}`}
+        description={formatDay(today, 'EEEE d MMMM')}
+        action={count && <ProgressRing {...count} />}
+      />
+      <QueryStatus query={query}>{(data) => <Day data={data} today={today} />}</QueryStatus>
+    </>
+  );
+}
