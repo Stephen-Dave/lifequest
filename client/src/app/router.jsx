@@ -1,5 +1,8 @@
 import { createBrowserRouter, Navigate, useNavigate } from 'react-router';
 import { ErrorScreen } from '../components/StatusScreen.jsx';
+import { AnalyticsLayout } from '../features/analytics/AnalyticsLayout.jsx';
+import { ReportPage } from '../features/analytics/ReportPage.jsx';
+import { TrendsPage } from '../features/analytics/TrendsPage.jsx';
 import { SignedInOnly, SignedOutOnly } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { RegisterPage } from '../features/auth/RegisterPage.jsx';
@@ -26,8 +29,6 @@ import { GoalsPage } from '../features/tasks/GoalsPage.jsx';
 import { HabitsPage } from '../features/tasks/HabitsPage.jsx';
 import { TasksLayout } from '../features/tasks/TasksLayout.jsx';
 import { TasksPage } from '../features/tasks/TasksPage.jsx';
-import { AreaPlaceholder } from './AreaPlaceholder.jsx';
-import { areas } from './areas.js';
 import { Layout } from './Layout.jsx';
 
 function NotFoundPage() {
@@ -122,9 +123,14 @@ export const router = createBrowserRouter([
                   { path: 'categories', element: <CategoriesPage /> },
                 ],
               },
-              ...areas
-                .filter((area) => area.empty)
-                .map((area) => ({ path: area.path, element: <AreaPlaceholder area={area} /> })),
+              {
+                path: '/analytics',
+                element: <AnalyticsLayout />,
+                children: [
+                  { index: true, element: <ReportPage /> },
+                  { path: 'trends', element: <TrendsPage /> },
+                ],
+              },
             ],
           },
         ],

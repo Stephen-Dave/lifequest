@@ -11,7 +11,7 @@ export function Streak({ habit }) {
   if (habit.streak === 0) return null;
   return (
     <span className="inline-flex items-center gap-1">
-      <Flame aria-hidden className="size-3.5 text-area-finance" />
+      <Flame aria-hidden className="size-3.5 text-area-lifestyle" />
       {habit.streak} {units[habit.frequency]}
       {habit.streak === 1 ? '' : 's'}
     </span>

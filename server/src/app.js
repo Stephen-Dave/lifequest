@@ -4,6 +4,7 @@ import session from 'express-session';
 import helmet from 'helmet';
 import { handleErrors, notFound } from './middleware/errors.js';
 import { requireUser } from './middleware/requireUser.js';
+import { analyticsRoutes } from './modules/analytics/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { dashboardRoutes } from './modules/dashboard/routes.js';
 import { entertainmentRoutes } from './modules/entertainment/routes.js';
@@ -63,6 +64,7 @@ export function createApp({ config, mongoClient, maxFailedAttempts }) {
   app.use('/api/lifestyle', requireUser, lifestyleRoutes());
   app.use('/api/entertainment', requireUser, entertainmentRoutes());
   app.use('/api/types', requireUser, typesRoutes());
+  app.use('/api/analytics', requireUser, analyticsRoutes());
   app.use('/api/dashboard', requireUser, dashboardRoutes());
 
   app.use(notFound);

@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import * as notes from '../../lib/notes.js';
 import { HttpError } from '../../middleware/errors.js';
 import { requireType } from '../types/service.js';
@@ -74,4 +75,11 @@ export async function getEntertainmentSummary(userId) {
     active: items.filter((item) => item.status === 'active'),
     plannedCount: items.filter((item) => item.status === 'planned').length,
   };
+}
+
+/** The day each item in a period was finished, one entry per item. */
+export async function listFinishDates(userId, from, to) {
+  const finishedOn = mongoose.trusted({ $gte: from, $lte: to });
+  const items = await EntertainmentItem.find({ userId, finishedOn }).select('finishedOn');
+  return items.map((item) => item.finishedOn);
 }

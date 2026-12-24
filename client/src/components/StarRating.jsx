@@ -2,7 +2,7 @@ import { Star } from 'lucide-react';
 
 const values = [1, 2, 3, 4, 5];
 const starClass = (isFilled) =>
-  isFilled ? 'fill-area-finance text-area-finance' : 'text-control-line';
+  isFilled ? 'fill-area-lifestyle text-area-lifestyle' : 'text-control-line';
 
 /** Shows a rating from 1 to 5. */
 export function Stars({ rating }) {

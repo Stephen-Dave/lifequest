@@ -18,6 +18,7 @@ import { TransactionDialog } from '../finance/TransactionDialog.jsx';
 import { ItemProgress } from '../learning/ItemProgress.jsx';
 import { SessionDialog } from '../learning/SessionDialog.jsx';
 import { showsProgress } from '../learning/kinds.js';
+import { MoodMessage } from '../lifestyle/MoodMessage.jsx';
 import { useSaveDay } from '../lifestyle/queries.js';
 import { ScalePicker } from '../lifestyle/ScalePicker.jsx';
 import { GoalDialog } from '../tasks/GoalDialog.jsx';
@@ -150,13 +151,15 @@ function CheckInCard({ checkIn }) {
   return (
     <div className="space-y-4 px-2 py-3">
       {['mood', 'energy'].map((scale) => (
-        <ScalePicker
-          key={scale}
-          scale={scale}
-          value={shown[scale]}
-          disabled={save.isPending}
-          onChange={(value) => save.mutate({ [scale]: value })}
-        />
+        <div key={scale} className="space-y-2">
+          <ScalePicker
+            scale={scale}
+            value={shown[scale]}
+            disabled={save.isPending}
+            onChange={(value) => save.mutate({ [scale]: value })}
+          />
+          {scale === 'mood' && <MoodMessage mood={shown.mood} date={checkIn.date} />}
+        </div>
       ))}
       <FormError error={save.error} />
     </div>

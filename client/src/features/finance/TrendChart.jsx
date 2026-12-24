@@ -4,7 +4,7 @@ import { formatKsh } from '../../lib/money.js';
 
 const series = [
   { key: 'income', label: 'Income', colour: 'var(--area-core)', dot: 'bg-area-core' },
-  { key: 'expenses', label: 'Expenses', colour: 'var(--area-finance)', dot: 'bg-area-finance' },
+  { key: 'expenses', label: 'Expenses', colour: 'var(--area-lifestyle)', dot: 'bg-area-lifestyle' },
 ];
 
 const compact = new Intl.NumberFormat('en-KE', { notation: 'compact', maximumFractionDigits: 1 });

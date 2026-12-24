@@ -58,7 +58,5 @@ export const areas = [
     icon: ChartLine,
     text: 'text-area-core',
     bar: 'bg-area-core',
-    emptyTitle: 'Patterns appear with time',
-    empty: 'Reports and trends will be drawn from what you record in the other areas.',
   },
 ];

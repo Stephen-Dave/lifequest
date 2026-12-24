@@ -3,7 +3,7 @@ import { useId } from 'react';
 
 const extraStyles = {
   // The browser's own arrow ignores padding, so it is hidden and drawn below instead.
-  select: 'appearance-none truncate pr-10',
+  select: 'select truncate pr-10',
   // Removes the gap browsers leave under a textarea.
   textarea: 'block py-2',
 };

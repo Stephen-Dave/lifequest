@@ -14,6 +14,10 @@ const dailyLogSchema = new mongoose.Schema(
     date,
     mood: optionalNumber,
     energy: optionalNumber,
+    // HH:MM on a 24-hour clock. Going to bed may be on the evening before `date`.
+    bedTime: { type: String, default: null },
+    wakeTime: { type: String, default: null },
+    // Only on check-ins from before times were recorded.
     sleepMinutes: optionalNumber,
     sleepQuality: optionalNumber,
     screenMinutes: optionalNumber,

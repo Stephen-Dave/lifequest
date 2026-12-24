@@ -15,11 +15,21 @@ async function findOwn(Model, userId, id, name) {
 
 /* Daily check-ins */
 
+const minuteOfDay = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+
+/** How long someone slept, from their times if they gave them. Works across midnight. */
+function sleepLength({ bedTime, wakeTime, sleepMinutes }) {
+  if (!bedTime || !wakeTime) return sleepMinutes ?? null;
+  return (minuteOfDay(wakeTime) - minuteOfDay(bedTime) + 1440) % 1440;
+}
+
 const toPublicDay = (date, log) => ({
   date,
   mood: log?.mood ?? null,
   energy: log?.energy ?? null,
-  sleepMinutes: log?.sleepMinutes ?? null,
+  bedTime: log?.bedTime ?? null,
+  wakeTime: log?.wakeTime ?? null,
+  sleepMinutes: log ? sleepLength(log) : null,
   sleepQuality: log?.sleepQuality ?? null,
   screenMinutes: log?.screenMinutes ?? null,
 });
@@ -45,7 +55,7 @@ export async function saveDay(userId, date, values) {
 }
 
 /** The average of the days that have a value, to one decimal place, or null if none do. */
-function average(days, field) {
+export function average(days, field) {
   const values = days.map((day) => day[field]).filter((value) => value !== null);
   if (values.length === 0) return null;
   return Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10;
