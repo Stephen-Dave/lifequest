@@ -1,9 +1,9 @@
 import { ArrowLeft, UsersRound } from 'lucide-react';
 import { Link, Outlet, useParams } from 'react-router';
+import { Avatar } from '../../components/Avatar.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { QueryStatus } from '../../components/QueryStatus.jsx';
 import { Tabs } from '../../components/Tabs.jsx';
-import { Initial } from './Initial.jsx';
 import { useCircle } from './queries.js';
 
 /** One friend. The pages inside receive them from `useOutletContext`. */
@@ -38,7 +38,7 @@ export function FriendLayout() {
             <>
               <header className="mb-3 flex items-center gap-3">
                 <title>{`${friend.name} · LifeQuest`}</title>
-                <Initial name={friend.name} />
+                <Avatar {...friend} />
                 <h1 className="min-w-0 text-2xl font-bold wrap-anywhere">{friend.name}</h1>
               </header>
               <Tabs

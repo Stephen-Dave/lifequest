@@ -5,6 +5,7 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   MONGODB_URI: z.string().min(1),
   SESSION_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  CLIENT_IP_HEADER: z.string().toLowerCase().optional(),
   ALLOW_REGISTRATION: z.enum(['true', 'false']).default('true'),
 });
 
@@ -20,6 +21,7 @@ export function loadConfig(env = process.env) {
     port: data.PORT,
     mongodbUri: data.MONGODB_URI,
     sessionSecret: data.SESSION_SECRET,
+    clientIpHeader: data.CLIENT_IP_HEADER,
     allowRegistration: data.ALLOW_REGISTRATION === 'true',
     isProduction: data.NODE_ENV === 'production',
   };

@@ -20,7 +20,7 @@ export function TaskDialog({ task, today, onClose, onSaved }) {
       readForm={readForm}
       onClose={onClose}
       onSaved={onSaved}
-      removal={task && { mutation: remove }}
+      removal={task && { mutation: remove, warning: 'Delete this task? This cannot be undone.' }}
     >
       {(errors) => (
         <>

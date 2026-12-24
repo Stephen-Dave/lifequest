@@ -1,41 +1,12 @@
 import { createBrowserRouter, Navigate, useNavigate } from 'react-router';
-import { ErrorScreen } from '../components/StatusScreen.jsx';
-import { AnalyticsLayout } from '../features/analytics/AnalyticsLayout.jsx';
-import { ReportPage } from '../features/analytics/ReportPage.jsx';
-import { TrendsPage } from '../features/analytics/TrendsPage.jsx';
+import { ErrorScreen, LoadingScreen } from '../components/StatusScreen.jsx';
 import { SignedInOnly, SignedOutOnly } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { RegisterPage } from '../features/auth/RegisterPage.jsx';
-import { ChatPage } from '../features/circle/ChatPage.jsx';
-import { CirclePage } from '../features/circle/CirclePage.jsx';
-import { FriendLayout } from '../features/circle/FriendLayout.jsx';
-import { JoinPage } from '../features/circle/JoinPage.jsx';
-import { SharedPage } from '../features/circle/SharedPage.jsx';
-import { SharingPage } from '../features/circle/SharingPage.jsx';
-import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
-import { EntertainmentPage } from '../features/entertainment/EntertainmentPage.jsx';
-import { ItemPage as EntertainmentItemPage } from '../features/entertainment/ItemPage.jsx';
-import { BudgetsPage } from '../features/finance/BudgetsPage.jsx';
-import { FinanceLayout } from '../features/finance/FinanceLayout.jsx';
-import { OverviewPage } from '../features/finance/OverviewPage.jsx';
-import { SavingsPage } from '../features/finance/SavingsPage.jsx';
-import { TransactionsPage } from '../features/finance/TransactionsPage.jsx';
-import { ItemPage } from '../features/learning/ItemPage.jsx';
-import { LearningLayout } from '../features/learning/LearningLayout.jsx';
-import { LibraryPage } from '../features/learning/LibraryPage.jsx';
-import { TimePage } from '../features/learning/TimePage.jsx';
-import { ActivitiesPage } from '../features/lifestyle/ActivitiesPage.jsx';
-import { CheckInPage } from '../features/lifestyle/CheckInPage.jsx';
-import { JournalPage } from '../features/lifestyle/JournalPage.jsx';
-import { LifestyleLayout } from '../features/lifestyle/LifestyleLayout.jsx';
-import { CategoriesPage } from '../features/settings/CategoriesPage.jsx';
-import { GeneralPage } from '../features/settings/GeneralPage.jsx';
-import { SettingsLayout } from '../features/settings/SettingsLayout.jsx';
-import { GoalsPage } from '../features/tasks/GoalsPage.jsx';
-import { HabitsPage } from '../features/tasks/HabitsPage.jsx';
-import { TasksLayout } from '../features/tasks/TasksLayout.jsx';
-import { TasksPage } from '../features/tasks/TasksPage.jsx';
 import { Layout } from './Layout.jsx';
+
+/** Loads a page's code the first time it is opened, so the app itself starts quickly. */
+const page = (load, name) => async () => ({ Component: (await load())[name] });
 
 function NotFoundPage() {
   const navigate = useNavigate();
@@ -63,6 +34,7 @@ function CrashPage() {
 export const router = createBrowserRouter([
   {
     errorElement: <CrashPage />,
+    hydrateFallbackElement: <LoadingScreen />,
     children: [
       {
         element: <SignedOutOnly />,
@@ -77,33 +49,78 @@ export const router = createBrowserRouter([
           {
             element: <Layout />,
             children: [
-              { path: '/', element: <DashboardPage /> },
+              {
+                path: '/',
+                lazy: page(
+                  () => import('../features/dashboard/DashboardPage.jsx'),
+                  'DashboardPage',
+                ),
+              },
               {
                 path: '/tasks',
-                element: <TasksLayout />,
+                lazy: page(() => import('../features/tasks/TasksLayout.jsx'), 'TasksLayout'),
                 children: [
-                  { index: true, element: <TasksPage /> },
-                  { path: 'habits', element: <HabitsPage /> },
-                  { path: 'goals', element: <GoalsPage /> },
+                  {
+                    index: true,
+                    lazy: page(() => import('../features/tasks/TasksPage.jsx'), 'TasksPage'),
+                  },
+                  {
+                    path: 'habits',
+                    lazy: page(() => import('../features/tasks/HabitsPage.jsx'), 'HabitsPage'),
+                  },
+                  {
+                    path: 'goals',
+                    lazy: page(() => import('../features/tasks/GoalsPage.jsx'), 'GoalsPage'),
+                  },
                 ],
               },
               {
                 path: '/learning',
-                element: <LearningLayout />,
+                lazy: page(
+                  () => import('../features/learning/LearningLayout.jsx'),
+                  'LearningLayout',
+                ),
                 children: [
-                  { index: true, element: <LibraryPage /> },
-                  { path: 'time', element: <TimePage /> },
+                  {
+                    index: true,
+                    lazy: page(() => import('../features/learning/LibraryPage.jsx'), 'LibraryPage'),
+                  },
+                  {
+                    path: 'time',
+                    lazy: page(() => import('../features/learning/TimePage.jsx'), 'TimePage'),
+                  },
                 ],
               },
-              { path: '/learning/items/:id', element: <ItemPage /> },
+              {
+                path: '/learning/items/:id',
+                lazy: page(() => import('../features/learning/ItemPage.jsx'), 'ItemPage'),
+              },
               {
                 path: '/finance',
-                element: <FinanceLayout />,
+                lazy: page(() => import('../features/finance/FinanceLayout.jsx'), 'FinanceLayout'),
                 children: [
-                  { index: true, element: <OverviewPage /> },
-                  { path: 'transactions', element: <TransactionsPage /> },
-                  { path: 'budgets', element: <BudgetsPage /> },
-                  { path: 'savings', element: <SavingsPage /> },
+                  {
+                    index: true,
+                    lazy: page(
+                      () => import('../features/finance/OverviewPage.jsx'),
+                      'OverviewPage',
+                    ),
+                  },
+                  {
+                    path: 'transactions',
+                    lazy: page(
+                      () => import('../features/finance/TransactionsPage.jsx'),
+                      'TransactionsPage',
+                    ),
+                  },
+                  {
+                    path: 'budgets',
+                    lazy: page(() => import('../features/finance/BudgetsPage.jsx'), 'BudgetsPage'),
+                  },
+                  {
+                    path: 'savings',
+                    lazy: page(() => import('../features/finance/SavingsPage.jsx'), 'SavingsPage'),
+                  },
                 ],
               },
               {
@@ -112,40 +129,106 @@ export const router = createBrowserRouter([
               },
               {
                 path: '/lifestyle',
-                element: <LifestyleLayout />,
+                lazy: page(
+                  () => import('../features/lifestyle/LifestyleLayout.jsx'),
+                  'LifestyleLayout',
+                ),
                 children: [
-                  { index: true, element: <CheckInPage /> },
-                  { path: 'activities', element: <ActivitiesPage /> },
-                  { path: 'journal', element: <JournalPage /> },
+                  {
+                    index: true,
+                    lazy: page(
+                      () => import('../features/lifestyle/CheckInPage.jsx'),
+                      'CheckInPage',
+                    ),
+                  },
+                  {
+                    path: 'activities',
+                    lazy: page(
+                      () => import('../features/lifestyle/ActivitiesPage.jsx'),
+                      'ActivitiesPage',
+                    ),
+                  },
+                  {
+                    path: 'journal',
+                    lazy: page(
+                      () => import('../features/lifestyle/JournalPage.jsx'),
+                      'JournalPage',
+                    ),
+                  },
                 ],
               },
-              { path: '/entertainment', element: <EntertainmentPage /> },
-              { path: '/entertainment/items/:id', element: <EntertainmentItemPage /> },
-              { path: '/circle', element: <CirclePage /> },
-              { path: '/circle/join/:token', element: <JoinPage /> },
+              {
+                path: '/entertainment',
+                lazy: page(
+                  () => import('../features/entertainment/EntertainmentPage.jsx'),
+                  'EntertainmentPage',
+                ),
+              },
+              {
+                path: '/entertainment/items/:id',
+                lazy: page(() => import('../features/entertainment/ItemPage.jsx'), 'ItemPage'),
+              },
+              {
+                path: '/circle',
+                lazy: page(() => import('../features/circle/CirclePage.jsx'), 'CirclePage'),
+              },
+              {
+                path: '/circle/join/:token',
+                lazy: page(() => import('../features/circle/JoinPage.jsx'), 'JoinPage'),
+              },
               {
                 path: '/circle/friends/:id',
-                element: <FriendLayout />,
+                lazy: page(() => import('../features/circle/FriendLayout.jsx'), 'FriendLayout'),
                 children: [
-                  { index: true, element: <ChatPage /> },
-                  { path: 'shared', element: <SharedPage /> },
-                  { path: 'sharing', element: <SharingPage /> },
+                  {
+                    index: true,
+                    lazy: page(() => import('../features/circle/ChatPage.jsx'), 'ChatPage'),
+                  },
+                  {
+                    path: 'shared',
+                    lazy: page(() => import('../features/circle/SharedPage.jsx'), 'SharedPage'),
+                  },
+                  {
+                    path: 'sharing',
+                    lazy: page(() => import('../features/circle/SharingPage.jsx'), 'SharingPage'),
+                  },
                 ],
               },
               {
                 path: '/settings',
-                element: <SettingsLayout />,
+                lazy: page(
+                  () => import('../features/settings/SettingsLayout.jsx'),
+                  'SettingsLayout',
+                ),
                 children: [
-                  { index: true, element: <GeneralPage /> },
-                  { path: 'categories', element: <CategoriesPage /> },
+                  {
+                    index: true,
+                    lazy: page(() => import('../features/settings/GeneralPage.jsx'), 'GeneralPage'),
+                  },
+                  {
+                    path: 'categories',
+                    lazy: page(
+                      () => import('../features/settings/CategoriesPage.jsx'),
+                      'CategoriesPage',
+                    ),
+                  },
                 ],
               },
               {
                 path: '/analytics',
-                element: <AnalyticsLayout />,
+                lazy: page(
+                  () => import('../features/analytics/AnalyticsLayout.jsx'),
+                  'AnalyticsLayout',
+                ),
                 children: [
-                  { index: true, element: <ReportPage /> },
-                  { path: 'trends', element: <TrendsPage /> },
+                  {
+                    index: true,
+                    lazy: page(() => import('../features/analytics/ReportPage.jsx'), 'ReportPage'),
+                  },
+                  {
+                    path: 'trends',
+                    lazy: page(() => import('../features/analytics/TrendsPage.jsx'), 'TrendsPage'),
+                  },
                 ],
               },
             ],

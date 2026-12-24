@@ -1,13 +1,13 @@
 import { Link, useNavigate, useParams } from 'react-router';
+import { Avatar } from '../../components/Avatar.jsx';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { FormError } from '../../components/FormError.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { QueryStatus } from '../../components/QueryStatus.jsx';
-import { Initial } from './Initial.jsx';
 import { useAcceptInvite, useInvite } from './queries.js';
 
-function Invitation({ name, friendId, token }) {
+function Invitation({ name, avatar, friendId, token }) {
   const accept = useAcceptInvite(token);
   const navigate = useNavigate();
   const open = ({ id }) => navigate(`/circle/friends/${id}`, { replace: true });
@@ -15,7 +15,7 @@ function Invitation({ name, friendId, token }) {
   return (
     <Card className="mx-auto max-w-lg">
       <div className="mb-4 flex items-center gap-4">
-        <Initial name={name} />
+        <Avatar name={name} avatar={avatar} />
         <h2 className="text-xl font-semibold wrap-anywhere">
           {friendId ? `You and ${name} are already connected` : `${name} invited you`}
         </h2>

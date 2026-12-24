@@ -39,7 +39,7 @@ export function GoalDialog({ goal, onClose, onSaved }) {
       readForm={readForm}
       onClose={onClose}
       onSaved={onSaved}
-      removal={goal && { mutation: remove }}
+      removal={goal && { mutation: remove, warning: 'Delete this goal? This cannot be undone.' }}
     >
       {(errors) => (
         <>

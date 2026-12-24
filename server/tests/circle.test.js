@@ -73,17 +73,20 @@ describe('pictures', () => {
 
 describe('invites', () => {
   it('connects two people, once', async () => {
+    await people.two.patch('/api/me').send({ avatar: 'fox' }).expect(200);
     const token = await invite();
     expect(await list(people.one)).toEqual({ friends: [], inviteCount: 1 });
     const { body } = await people.two.get(`${url}/invites/${token}`).expect(200);
-    expect(body).toEqual({ name: 'one', friendId: null });
+    expect(body).toEqual({ name: 'one', avatar: null, friendId: null });
 
     const { id } = (await accept(people.two, token).expect(200)).body;
     expect(await list(people.one)).toEqual({
-      friends: [{ id, name: 'two', unread: 0 }],
+      friends: [{ id, name: 'two', avatar: 'fox', unread: 0 }],
       inviteCount: 0,
     });
-    expect((await list(people.two)).friends).toEqual([{ id, name: 'one', unread: 0 }]);
+    expect((await list(people.two)).friends).toEqual([
+      { id, name: 'one', avatar: null, unread: 0 },
+    ]);
     await accept(await addStranger(), token).expect(404);
   });
 

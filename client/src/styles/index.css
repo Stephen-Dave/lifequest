@@ -35,6 +35,19 @@
   --mood-skin: #ffcc4d;
   --mood-ink: #664500;
   --mood-tear: #5b9bd5;
+  /* Profile pictures, also the same in both themes. */
+  --art-white: #ffffff;
+  --art-cream: #fff0da;
+  --art-dark: #33302e;
+  --art-grey: #a3a9b0;
+  --art-brown: #a4704a;
+  --art-rust: #d9682c;
+  --art-orange: #f39a4a;
+  --art-yellow: #fbd46d;
+  --art-pink: #f2a0b5;
+  --art-lilac: #c9b8ea;
+  --art-green: #93c47d;
+  --art-mint: #a8dccb;
 
   @variant dark {
     color-scheme: dark;
@@ -217,6 +230,21 @@
     .select optgroup option:checked {
       color: var(--on-primary);
     }
+  }
+}
+
+/* The time picker has its own button, so the browser's is hidden. */
+@layer components {
+  .has-action::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+  .time-panel {
+    animation: time-panel 120ms ease-out;
+  }
+}
+@keyframes time-panel {
+  from {
+    opacity: 0;
   }
 }
 

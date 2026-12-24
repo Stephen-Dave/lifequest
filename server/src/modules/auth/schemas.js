@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MOST_CENTS } from '../../lib/money.js';
+import { AVATARS } from './models.js';
 
 const email = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address.'));
 
@@ -34,6 +35,7 @@ export const changePasswordSchema = z.strictObject({
 export const updateUserSchema = z
   .strictObject({
     name,
+    avatar: z.enum(AVATARS).nullable(),
     startingBalance: z
       .int('Enter an amount, such as 1,250 or 1,250.50.')
       .min(-MOST_CENTS, 'Enter a smaller amount.')
