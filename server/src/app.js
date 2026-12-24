@@ -6,6 +6,7 @@ import { handleErrors, notFound } from './middleware/errors.js';
 import { requireUser } from './middleware/requireUser.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { dashboardRoutes } from './modules/dashboard/routes.js';
+import { financeRoutes } from './modules/finance/routes.js';
 import { goalsRoutes } from './modules/goals/routes.js';
 import { habitsRoutes } from './modules/habits/routes.js';
 import { learningRoutes } from './modules/learning/routes.js';
@@ -55,6 +56,7 @@ export function createApp({ config, mongoClient, maxFailedAttempts }) {
   app.use('/api/habits', requireUser, habitsRoutes());
   app.use('/api/goals', requireUser, goalsRoutes());
   app.use('/api/learning', requireUser, learningRoutes());
+  app.use('/api/finance', requireUser, financeRoutes());
   app.use('/api/dashboard', requireUser, dashboardRoutes());
 
   app.use(notFound);

@@ -1,14 +1,40 @@
-import { ListChecks, Repeat, Target, X } from 'lucide-react';
+import { ListChecks, Repeat, Target, Wallet, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { TransactionDialog } from '../features/finance/TransactionDialog.jsx';
 import { GoalDialog } from '../features/tasks/GoalDialog.jsx';
 import { HabitDialog } from '../features/tasks/HabitDialog.jsx';
 import { TaskDialog } from '../features/tasks/TaskDialog.jsx';
 import { useToday } from '../lib/dates.js';
 
 const kinds = [
-  { name: 'Task', hint: 'Something to get done', icon: ListChecks, Dialog: TaskDialog },
-  { name: 'Habit', hint: 'Something to repeat', icon: Repeat, Dialog: HabitDialog },
-  { name: 'Goal', hint: 'Something to work towards', icon: Target, Dialog: GoalDialog },
+  {
+    name: 'Task',
+    hint: 'Something to get done',
+    icon: ListChecks,
+    colour: 'text-area-tasks',
+    Dialog: TaskDialog,
+  },
+  {
+    name: 'Habit',
+    hint: 'Something to repeat',
+    icon: Repeat,
+    colour: 'text-area-tasks',
+    Dialog: HabitDialog,
+  },
+  {
+    name: 'Goal',
+    hint: 'Something to work towards',
+    icon: Target,
+    colour: 'text-area-tasks',
+    Dialog: GoalDialog,
+  },
+  {
+    name: 'Transaction',
+    hint: 'Money in, out or set aside',
+    icon: Wallet,
+    colour: 'text-area-finance',
+    Dialog: TransactionDialog,
+  },
 ];
 
 function Chooser({ onChoose, onClose }) {
@@ -45,7 +71,7 @@ function Chooser({ onChoose, onClose }) {
             onClick={() => onChoose(kind)}
             className="flex w-full items-center gap-4 rounded-control p-3 text-left hover:bg-raised"
           >
-            <kind.icon aria-hidden className="size-5 text-area-tasks" />
+            <kind.icon aria-hidden className={`size-5 ${kind.colour}`} />
             <span>
               <span className="block font-semibold">{kind.name}</span>
               <span className="text-sm text-muted">{kind.hint}</span>
@@ -57,7 +83,7 @@ function Chooser({ onChoose, onClose }) {
   );
 }
 
-/** Adds a task, habit or goal from any page. Rendered while `isOpen`, plus its confirmation. */
+/** Adds a record from any page. Rendered while `isOpen`, plus its confirmation. */
 export function QuickAdd({ isOpen, onClose }) {
   const today = useToday();
   const [kind, setKind] = useState(null);

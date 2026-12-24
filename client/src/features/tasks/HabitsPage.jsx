@@ -1,32 +1,15 @@
 import { Plus, Repeat } from 'lucide-react';
 import { useState } from 'react';
+import { ArchivedList } from '../../components/ArchivedList.jsx';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
-import { FormError } from '../../components/FormError.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { QueryStatus } from '../../components/QueryStatus.jsx';
 import { daysUntil, useToday } from '../../lib/dates.js';
 import { HabitDialog } from './HabitDialog.jsx';
 import { HabitRow } from './HabitRow.jsx';
 import { listRoutines, useHabits, useSaveHabit } from './queries.js';
-
-function ArchivedHabit({ habit }) {
-  const restore = useSaveHabit(habit);
-  return (
-    <li className="flex flex-wrap items-center justify-between gap-3 p-2 pl-4">
-      <span className="min-w-0 wrap-anywhere">{habit.name}</span>
-      <Button
-        variant="quiet"
-        disabled={restore.isPending}
-        onClick={() => restore.mutate({ archived: false })}
-      >
-        Restore
-      </Button>
-      <FormError error={restore.error} />
-    </li>
-  );
-}
 
 export function HabitsPage() {
   const today = useToday();
@@ -90,18 +73,7 @@ export function HabitsPage() {
           )
         }
       </QueryStatus>
-      {archived.length > 0 && (
-        <details className="mt-8">
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Archived</summary>
-          <Card className="p-1!">
-            <ul className="divide-y divide-line">
-              {archived.map((habit) => (
-                <ArchivedHabit key={habit.id} habit={habit} />
-              ))}
-            </ul>
-          </Card>
-        </details>
-      )}
+      <ArchivedList records={archived} useSave={useSaveHabit} />
       {editing && <HabitDialog {...editing} today={today} onClose={() => setEditing(null)} />}
     </>
   );

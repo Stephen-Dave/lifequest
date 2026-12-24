@@ -4,6 +4,12 @@ import { SignedInOnly, SignedOutOnly } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { RegisterPage } from '../features/auth/RegisterPage.jsx';
 import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
+import { BudgetsPage } from '../features/finance/BudgetsPage.jsx';
+import { CategoriesPage } from '../features/finance/CategoriesPage.jsx';
+import { FinanceLayout } from '../features/finance/FinanceLayout.jsx';
+import { OverviewPage } from '../features/finance/OverviewPage.jsx';
+import { SavingsPage } from '../features/finance/SavingsPage.jsx';
+import { TransactionsPage } from '../features/finance/TransactionsPage.jsx';
 import { ItemPage } from '../features/learning/ItemPage.jsx';
 import { LearningLayout } from '../features/learning/LearningLayout.jsx';
 import { LibraryPage } from '../features/learning/LibraryPage.jsx';
@@ -75,6 +81,17 @@ export const router = createBrowserRouter([
                 ],
               },
               { path: '/learning/items/:id', element: <ItemPage /> },
+              {
+                path: '/finance',
+                element: <FinanceLayout />,
+                children: [
+                  { index: true, element: <OverviewPage /> },
+                  { path: 'transactions', element: <TransactionsPage /> },
+                  { path: 'budgets', element: <BudgetsPage /> },
+                  { path: 'savings', element: <SavingsPage /> },
+                ],
+              },
+              { path: '/finance/categories', element: <CategoriesPage /> },
               ...areas
                 .filter((area) => area.empty)
                 .map((area) => ({ path: area.path, element: <AreaPlaceholder area={area} /> })),

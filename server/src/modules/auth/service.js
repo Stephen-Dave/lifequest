@@ -8,7 +8,12 @@ const UNUSED_HASH = bcrypt.hashSync('no account uses this', HASH_ROUNDS);
 
 export const hashPassword = (password) => bcrypt.hash(password, HASH_ROUNDS);
 
-const toPublicUser = (user) => ({ id: user.id, name: user.name, email: user.email });
+const toPublicUser = (user) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  startingBalance: user.startingBalance,
+});
 
 export async function registerUser({ name, email, password }) {
   try {
@@ -31,8 +36,15 @@ export async function checkLogin({ email, password }) {
   return toPublicUser(user);
 }
 
-export async function getUser(userId) {
+async function findUser(userId) {
   const user = await User.findById(userId);
   if (!user) throw new HttpError(401, 'Please log in.');
-  return toPublicUser(user);
+  return user;
+}
+
+export const getUser = async (userId) => toPublicUser(await findUser(userId));
+
+export async function updateUser(userId, values) {
+  const user = await findUser(userId);
+  return toPublicUser(await user.set(values).save());
 }

@@ -34,7 +34,12 @@ describe('register', () => {
   it('creates an account and signs in', async () => {
     const agent = request.agent(makeApp());
     const res = await agent.post('/api/auth/register').send(person).expect(201);
-    expect(res.body).toEqual({ id: expect.any(String), name: person.name, email: person.email });
+    expect(res.body).toEqual({
+      id: expect.any(String),
+      name: person.name,
+      email: person.email,
+      startingBalance: 0,
+    });
     await agent.get('/api/me').expect(200);
   });
 

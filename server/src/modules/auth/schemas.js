@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MOST_CENTS } from '../../lib/money.js';
 
 const email = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address.'));
 
@@ -17,4 +18,11 @@ export const registerSchema = z.strictObject({
 export const loginSchema = z.strictObject({
   email,
   password: z.string().min(1, 'Enter your password.').max(200, 'Use a shorter password.'),
+});
+
+export const updateUserSchema = z.strictObject({
+  startingBalance: z
+    .int('Enter an amount, such as 1,250 or 1,250.50.')
+    .min(-MOST_CENTS, 'Enter a smaller amount.')
+    .max(MOST_CENTS, 'Enter a smaller amount.'),
 });

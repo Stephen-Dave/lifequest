@@ -11,7 +11,9 @@ import { WeekBars } from '../../components/WeekBars.jsx';
 import { api } from '../../lib/api.js';
 import { formatDay, useToday } from '../../lib/dates.js';
 import { formatMinutes } from '../../lib/minutes.js';
+import { formatKsh } from '../../lib/money.js';
 import { useUser } from '../auth/queries.js';
+import { TransactionDialog } from '../finance/TransactionDialog.jsx';
 import { ItemProgress } from '../learning/ItemProgress.jsx';
 import { SessionDialog } from '../learning/SessionDialog.jsx';
 import { showsProgress } from '../learning/kinds.js';
@@ -137,6 +139,41 @@ function LearningCard({ learning, onLog }) {
   );
 }
 
+function FinanceCard({ finance, onAdd }) {
+  if (!finance.hasRecords && finance.startingBalance === 0) {
+    return (
+      <EmptyNote actionLabel="Add a transaction" onAction={onAdd}>
+        Keep your own record of money in and out.
+      </EmptyNote>
+    );
+  }
+  return (
+    <div className="px-2 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="min-w-0">
+          <span className="block font-display text-xl leading-tight font-semibold wrap-anywhere">
+            {formatKsh(finance.balance)}
+          </span>
+          <span className="text-sm text-muted">available, based on your records</span>
+        </p>
+        <Button variant="quiet" onClick={onAdd}>
+          Add transaction
+        </Button>
+      </div>
+      <dl className="mt-4 space-y-1 text-sm">
+        <div className="flex justify-between gap-4">
+          <dt className="text-muted">In this month</dt>
+          <dd className="font-semibold">{formatKsh(finance.income)}</dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt className="text-muted">Out this month</dt>
+          <dd className="font-semibold">{formatKsh(finance.expenses)}</dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
 /** Planned habits done on each day, ready to draw. */
 const toHabitBars = (week) =>
   week.map(({ date, planned, done }) => ({
@@ -147,10 +184,10 @@ const toHabitBars = (week) =>
   }));
 
 function Day({ data, today }) {
-  // What is open in a dialog: { task }, or { add: 'task' | 'habit' | 'goal' | 'session' }.
+  // What is open in a dialog: { task }, or { add: 'task' | 'habit' | 'goal' | 'session' | 'transaction' }.
   const [open, setOpen] = useState({});
   const close = () => setOpen({});
-  const { tasks, habits, goals, learning } = data;
+  const { tasks, habits, goals, learning, finance } = data;
 
   const goalTitles = new Map(goals.map((goal) => [goal.id, goal.title]));
   const renderTask = (task) => (
@@ -218,6 +255,9 @@ function Day({ data, today }) {
         <Section title="Learning" to="/learning">
           <LearningCard learning={learning} onLog={() => setOpen({ add: 'session' })} />
         </Section>
+        <Section title="Finance" to="/finance">
+          <FinanceCard finance={finance} onAdd={() => setOpen({ add: 'transaction' })} />
+        </Section>
         {hasPlannedWeek && (
           <Section title="Habits, last seven days">
             <div className="px-2 py-3">
@@ -232,6 +272,7 @@ function Day({ data, today }) {
       )}
       {open.add === 'habit' && <HabitDialog today={today} onClose={close} />}
       {open.add === 'goal' && <GoalDialog onClose={close} />}
+      {open.add === 'transaction' && <TransactionDialog today={today} onClose={close} />}
       {open.add === 'session' && <SessionDialog today={today} onClose={close} />}
     </div>
   );

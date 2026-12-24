@@ -29,9 +29,6 @@ export const areas = [
     icon: Wallet,
     text: 'text-area-finance',
     bar: 'bg-area-finance',
-    emptyTitle: 'Your own record of money in and out',
-    empty:
-      'Income, expenses, budgets and savings goals in Kenyan Shillings, all entered by you. LifeQuest never connects to a bank or M-Pesa.',
   },
   {
     path: '/lifestyle',

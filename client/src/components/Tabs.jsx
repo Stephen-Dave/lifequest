@@ -3,7 +3,10 @@ import { NavLink } from 'react-router';
 /** Links between the pages of one area. `borderClass` is the area's border colour. */
 export function Tabs({ label, tabs, borderClass }) {
   return (
-    <nav aria-label={label} className="mb-6 flex gap-6 border-b border-line">
+    <nav
+      aria-label={label}
+      className="mb-6 flex gap-5 overflow-x-auto overflow-y-hidden border-b border-line"
+    >
       {tabs.map((tab) => (
         <NavLink
           key={tab.to}
