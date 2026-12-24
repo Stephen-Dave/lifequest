@@ -10,7 +10,7 @@ let nextKey = 0;
 const withKey = (milestone) => ({ ...milestone, key: (nextKey += 1) });
 
 /** Adds a goal, or edits the one given. */
-export function GoalDialog({ goal, onClose }) {
+export function GoalDialog({ goal, onClose, onSaved }) {
   const [milestones, setMilestones] = useState(() => (goal?.milestones ?? []).map(withKey));
   const remove = useDeleteGoal(goal);
 
@@ -39,6 +39,7 @@ export function GoalDialog({ goal, onClose }) {
       mutation={useSaveGoal(goal)}
       readForm={readForm}
       onClose={onClose}
+      onSaved={onSaved}
       extraAction={
         goal && (
           <Button

@@ -7,7 +7,18 @@ import { useLogHabit } from './queries.js';
 const units = { daily: 'day', weekly: 'week', monthly: 'month' };
 const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-function describeSchedule({ frequency, daysOfWeek, timesPerPeriod, doneThisPeriod }) {
+export function Streak({ habit }) {
+  if (habit.streak === 0) return null;
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Flame aria-hidden className="size-3.5 text-area-finance" />
+      {habit.streak} {units[habit.frequency]}
+      {habit.streak === 1 ? '' : 's'}
+    </span>
+  );
+}
+
+export function describeSchedule({ frequency, daysOfWeek, timesPerPeriod, doneThisPeriod }) {
   if (frequency !== 'daily') {
     return `${doneThisPeriod} of ${timesPerPeriod} this ${units[frequency]}`;
   }
@@ -39,7 +50,6 @@ function DayToggle({ habit, day, today }) {
 }
 
 export function HabitRow({ habit, days, today, onEdit }) {
-  const unit = units[habit.frequency];
   return (
     <li className="gap-4 p-2 sm:flex sm:items-center sm:justify-between">
       <button
@@ -50,13 +60,7 @@ export function HabitRow({ habit, days, today, onEdit }) {
         <span className="block font-semibold wrap-anywhere">{habit.name}</span>
         <span className="mt-0.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
           <span>{describeSchedule(habit)}</span>
-          {habit.streak > 0 && (
-            <span className="inline-flex items-center gap-1">
-              <Flame aria-hidden className="size-3.5 text-area-finance" />
-              {habit.streak} {unit}
-              {habit.streak === 1 ? '' : 's'}
-            </span>
-          )}
+          <Streak habit={habit} />
           {habit.consistency !== null && <span>{habit.consistency}% consistent</span>}
         </span>
       </button>

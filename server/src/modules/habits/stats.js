@@ -13,6 +13,33 @@ const periodTypes = {
 };
 const DAILY_WINDOW = 30;
 
+/** Whether a daily habit is planned on a day. Weekly and monthly habits have no set days. */
+export const isPlannedOn = (habit, day) =>
+  habit.frequency === 'daily' && habit.daysOfWeek.includes(weekday(day));
+
+/** Whether a habit belongs on today's list: planned, already done, or still short of its target. */
+export function isForToday(habit, today) {
+  if (habit.recentDates.includes(today)) return true;
+  if (habit.frequency === 'daily') return isPlannedOn(habit, today);
+  return habit.doneThisPeriod < habit.timesPerPeriod;
+}
+
+/** Planned habits and how many were done, for each of the seven days ending today. */
+export function weekSummary(habits, today) {
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = plusDays(today, i - 6);
+    const planned = habits.filter(
+      (habit) =>
+        isPlannedOn(habit, date) && (habit.startDate <= date || habit.recentDates.includes(date)),
+    );
+    return {
+      date,
+      planned: planned.length,
+      done: planned.filter((habit) => habit.recentDates.includes(date)).length,
+    };
+  });
+}
+
 /**
  * Splits a habit's life into the periods it is judged on: each scheduled day, week or month.
  * An `open` period can still be met, or was already partly over when the habit began,
@@ -24,7 +51,7 @@ function listPeriods(habit, done, today) {
 
   if (habit.frequency === 'daily') {
     for (let day = first; day <= today; day = plusDays(day, 1)) {
-      if (habit.daysOfWeek.includes(weekday(day))) {
+      if (isPlannedOn(habit, day)) {
         periods.push({ met: done.has(day), open: day === today });
       }
     }

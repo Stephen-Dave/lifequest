@@ -5,7 +5,7 @@ import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
 import { FormError } from '../../components/FormError.jsx';
 import { daysUntil, formatDay } from '../../lib/dates.js';
-import { useSaveHabit } from './queries.js';
+import { listRoutines, useHabits, useSaveHabit } from './queries.js';
 
 const weekdays = [
   [1, 'Mon'],
@@ -74,9 +74,10 @@ function History({ habit, today }) {
 }
 
 /** Adds a habit, or edits the one given. */
-export function HabitDialog({ habit, today, routines, onClose }) {
+export function HabitDialog({ habit, today, onClose, onSaved }) {
   const [frequency, setFrequency] = useState(habit?.frequency ?? 'daily');
   const archive = useSaveHabit(habit);
+  const { data: habits = [] } = useHabits(today);
 
   function readForm(data) {
     const values = { name: data.get('name'), routine: data.get('routine'), frequency };
@@ -91,6 +92,7 @@ export function HabitDialog({ habit, today, routines, onClose }) {
       mutation={useSaveHabit(habit)}
       readForm={readForm}
       onClose={onClose}
+      onSaved={onSaved}
       extraAction={
         habit && (
           <Button
@@ -150,7 +152,7 @@ export function HabitDialog({ habit, today, routines, onClose }) {
             error={errors.routine}
           />
           <datalist id="routine-names">
-            {routines.map((name) => (
+            {listRoutines(habits).map((name) => (
               <option key={name} value={name} />
             ))}
           </datalist>

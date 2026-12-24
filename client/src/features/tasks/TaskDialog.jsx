@@ -11,7 +11,7 @@ function readForm(data) {
 }
 
 /** Adds a task, or edits the one given. */
-export function TaskDialog({ task, today, onClose }) {
+export function TaskDialog({ task, today, onClose, onSaved }) {
   const { data: goals = [] } = useGoals();
   const remove = useDeleteTask(task);
   const choices = goals.filter((goal) => goal.status === 'active' || goal.id === task?.goalId);
@@ -22,6 +22,7 @@ export function TaskDialog({ task, today, onClose }) {
       mutation={useSaveTask(task)}
       readForm={readForm}
       onClose={onClose}
+      onSaved={onSaved}
       extraAction={
         task && (
           <Button

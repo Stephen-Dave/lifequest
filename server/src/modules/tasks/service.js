@@ -1,3 +1,4 @@
+import { plusDays } from '../../lib/dates.js';
 import { HttpError } from '../../middleware/errors.js';
 import { requireGoal } from '../goals/service.js';
 import { Task } from './models.js';
@@ -43,6 +44,22 @@ export async function listTasks(userId, status) {
   if (status === 'done') query.sort({ completedOn: -1, updatedAt: -1 }).limit(COMPLETED_SHOWN);
   else query.sort({ dueDate: 1, createdAt: 1 });
   return (await query).map(toPublicTask);
+}
+
+/**
+ * What matters on one day: tasks due by then, tasks finished that day,
+ * and the next few due in the week after it.
+ */
+export async function getTasksForDay(userId, date) {
+  const [open, done] = await Promise.all([
+    listTasks(userId, 'open'),
+    Task.find({ userId, status: 'done', completedOn: date }).sort({ updatedAt: 1 }),
+  ]);
+  const weekLater = plusDays(date, 7);
+  return {
+    today: [...open.filter((t) => t.dueDate && t.dueDate <= date), ...done.map(toPublicTask)],
+    upcoming: open.filter((t) => t.dueDate > date && t.dueDate <= weekLater).slice(0, 5),
+  };
 }
 
 export const createTask = (userId, values) => saveTask(userId, new Task({ ...values, userId }));

@@ -7,7 +7,7 @@ import { FormError } from './FormError.jsx';
  * A form in a dialog. Render it to open it, and stop rendering it in `onClose`.
  * `children` receives the field errors. `readForm` turns FormData into the request body.
  */
-export function FormDialog({ title, mutation, readForm, onClose, extraAction, children }) {
+export function FormDialog({ title, mutation, readForm, onClose, onSaved, extraAction, children }) {
   const dialog = useRef(null);
   const { error, isPending, mutate } = mutation;
 
@@ -17,7 +17,13 @@ export function FormDialog({ title, mutation, readForm, onClose, extraAction, ch
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (!isPending) mutate(readForm(new FormData(event.currentTarget)), { onSuccess: onClose });
+    if (isPending) return;
+    mutate(readForm(new FormData(event.currentTarget)), {
+      onSuccess: () => {
+        onSaved?.();
+        onClose();
+      },
+    });
   }
 
   return (

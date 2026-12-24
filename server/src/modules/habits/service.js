@@ -1,7 +1,7 @@
 import { plusDays } from '../../lib/dates.js';
 import { HttpError } from '../../middleware/errors.js';
 import { Habit, HabitLog } from './models.js';
-import { habitStats } from './stats.js';
+import { habitStats, isForToday, weekSummary } from './stats.js';
 
 const HISTORY_DAYS = 35;
 
@@ -39,6 +39,15 @@ export async function listHabits(userId, today) {
       recentDates: dates.filter((date) => date >= since && date <= today).sort(),
     };
   });
+}
+
+/** Habits for one day's list, and a summary of the week ending that day. */
+export async function getHabitsForDay(userId, date) {
+  const active = (await listHabits(userId, date)).filter((habit) => !habit.archived);
+  return {
+    today: active.filter((habit) => isForToday(habit, date)),
+    week: weekSummary(active, date),
+  };
 }
 
 export async function createHabit(userId, values) {

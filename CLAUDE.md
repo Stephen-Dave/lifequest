@@ -6,7 +6,7 @@ Build a working MVP first, then improve it. Choose the simplest thing that works
 
 ## Status
 
-Current phase: 2 (update when a phase is approved)
+Current phase: 3 (update when a phase is approved)
 1 Foundation and sign-in, 2 Tasks/habits/goals, 3 Dashboard, 4 Learning,
 5 Finance, 6 Lifestyle, 7 Analytics, 8 Polish and deployment
 

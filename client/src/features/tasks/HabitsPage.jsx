@@ -9,7 +9,7 @@ import { QueryStatus } from '../../components/QueryStatus.jsx';
 import { daysUntil, useToday } from '../../lib/dates.js';
 import { HabitDialog } from './HabitDialog.jsx';
 import { HabitRow } from './HabitRow.jsx';
-import { useHabits, useSaveHabit } from './queries.js';
+import { listRoutines, useHabits, useSaveHabit } from './queries.js';
 
 function ArchivedHabit({ habit }) {
   const restore = useSaveHabit(habit);
@@ -35,7 +35,7 @@ export function HabitsPage() {
 
   const active = query.data?.filter((habit) => !habit.archived) ?? [];
   const archived = query.data?.filter((habit) => habit.archived) ?? [];
-  const routines = [...new Set(active.map((habit) => habit.routine))].filter(Boolean);
+  const routines = listRoutines(active);
   const days = daysUntil(today, 7);
 
   // Named routines first, in the order they were created, then everything else.
@@ -102,14 +102,7 @@ export function HabitsPage() {
           </Card>
         </details>
       )}
-      {editing && (
-        <HabitDialog
-          {...editing}
-          today={today}
-          routines={routines}
-          onClose={() => setEditing(null)}
-        />
-      )}
+      {editing && <HabitDialog {...editing} today={today} onClose={() => setEditing(null)} />}
     </>
   );
 }
