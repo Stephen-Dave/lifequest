@@ -1,18 +1,25 @@
 import mongoose from 'mongoose';
+import { notesField } from '../../lib/notes.js';
 
-export const ITEM_TYPES = ['book', 'article', 'course', 'skill', 'music'];
+export const ITEM_TYPES = ['book', 'article', 'podcast', 'video', 'course', 'skill', 'music'];
+export const MEASURES = ['pages', 'chapters', 'modules', 'classes', 'time', 'percent'];
 export const ITEM_STATUSES = ['planned', 'active', 'done'];
 
 const itemSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.ObjectId, required: true, index: true },
-    type: { type: String, enum: ITEM_TYPES, required: true },
+    // One of ITEM_TYPES, or the ID of a type the person added.
+    type: { type: String, required: true },
     title: { type: String, required: true },
     creator: { type: String, default: '' },
     status: { type: String, enum: ITEM_STATUSES, default: 'planned' },
-    // A percentage, or null when it is not tracked.
+    // A percentage entered by hand, or null. Not used once there is a total to work it out from.
     progress: { type: Number, default: null },
-    notes: [{ text: String, date: String }],
+    // What the total counts, or null for the usual one for the type. Time is in minutes.
+    measure: { type: String, enum: [...MEASURES, null], default: null },
+    total: { type: Number, default: null },
+    completed: { type: Number, default: 0 },
+    notes: notesField,
   },
   { timestamps: true },
 );

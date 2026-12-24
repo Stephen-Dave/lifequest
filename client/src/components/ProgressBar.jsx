@@ -9,12 +9,13 @@ export function ProgressBar({ label, text, value, barClass }) {
       <div
         role="progressbar"
         aria-label={label}
-        aria-valuenow={value}
+        aria-valuenow={Math.min(100, value)}
+        aria-valuetext={`${value}%`}
         className="h-2 overflow-hidden rounded-full bg-raised"
       >
         <div
           className={`h-full rounded-full transition-[width] duration-200 ${barClass}`}
-          style={{ width: `${value}%` }}
+          style={{ width: `${Math.min(100, value)}%` }}
         />
       </div>
     </>

@@ -1,12 +1,12 @@
 import { Link } from 'react-router';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
-import { ProgressBar } from '../../components/ProgressBar.jsx';
 import { formatMinutes } from '../../lib/minutes.js';
-import { kinds, showsProgress } from './kinds.js';
+import { ItemProgress } from './ItemProgress.jsx';
+import { showsProgress, useKinds } from './kinds.js';
 
 export function ItemCard({ item, onLog }) {
-  const kind = kinds[item.type];
+  const kind = useKinds().kindOf(item.type);
   return (
     <Card className="flex flex-col">
       <p className="flex items-center gap-2 text-sm text-muted">
@@ -21,12 +21,7 @@ export function ItemCard({ item, onLog }) {
       {item.creator && <p className="text-muted wrap-anywhere">{item.creator}</p>}
       {showsProgress(item) && (
         <div className="mt-4">
-          <ProgressBar
-            label={`Progress for ${item.title}`}
-            text="Progress"
-            value={item.progress}
-            barClass="bg-area-learning"
-          />
+          <ItemProgress item={item} />
         </div>
       )}
       <div className="mt-auto flex items-center justify-between gap-3 pt-4">

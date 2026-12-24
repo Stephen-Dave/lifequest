@@ -3,33 +3,15 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Button } from '../../components/Button.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
+import { FilterChips } from '../../components/FilterChips.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { QueryStatus } from '../../components/QueryStatus.jsx';
 import { useToday } from '../../lib/dates.js';
 import { ItemCard } from './ItemCard.jsx';
 import { ItemDialog } from './ItemDialog.jsx';
-import { kinds, statuses } from './kinds.js';
+import { statuses, useKinds } from './kinds.js';
 import { useItems } from './queries.js';
 import { SessionDialog } from './SessionDialog.jsx';
-
-function TypeFilter({ type, onChange }) {
-  const choices = [['', 'All'], ...Object.entries(kinds).map(([key, kind]) => [key, kind.plural])];
-  return (
-    <div role="group" aria-label="Show" className="mb-6 flex flex-wrap gap-2">
-      {choices.map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={type === value}
-          onClick={() => onChange(value)}
-          className="min-h-11 rounded-full border border-control-line px-4 text-sm font-semibold transition-colors hover:bg-raised aria-pressed:border-area-learning aria-pressed:bg-area-learning aria-pressed:text-surface"
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export function LibraryPage() {
   const today = useToday();
@@ -38,7 +20,10 @@ export function LibraryPage() {
   const [isAdding, setIsAdding] = useState(false);
   const [loggingId, setLoggingId] = useState(null);
   const chosen = params.get('type');
-  const type = Object.hasOwn(kinds, chosen ?? '') ? chosen : '';
+  const choices = useKinds()
+    .kindChoices(chosen)
+    .map(([value, { plural }]) => [value, plural]);
+  const type = choices.some(([value]) => value === chosen) ? chosen : '';
 
   return (
     <>
@@ -60,16 +45,18 @@ export function LibraryPage() {
                 areaClass="text-area-learning"
                 title="What would you like to learn?"
               >
-                Add a book, an article, a course, a skill or some music to practise.
+                Add a book, a podcast, a video, a course, a skill or some music to practise.
               </EmptyState>
             );
           }
           const shown = items.filter((item) => !type || item.type === type);
           return (
             <>
-              <TypeFilter
-                type={type}
+              <FilterChips
+                choices={choices}
+                value={type}
                 onChange={(next) => setParams(next ? { type: next } : {}, { replace: true })}
+                activeClass="aria-pressed:border-area-learning aria-pressed:bg-area-learning"
               />
               {shown.length === 0 && (
                 <p className="text-muted">Nothing here yet. Try another type, or add one.</p>

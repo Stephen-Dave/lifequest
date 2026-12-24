@@ -34,7 +34,12 @@ describe('register', () => {
   it('creates an account and signs in', async () => {
     const agent = request.agent(makeApp());
     const res = await agent.post('/api/auth/register').send(person).expect(201);
-    expect(res.body).toEqual({ id: expect.any(String), name: person.name, email: person.email });
+    expect(res.body).toEqual({
+      id: expect.any(String),
+      name: person.name,
+      email: person.email,
+      startingBalance: 0,
+    });
     await agent.get('/api/me').expect(200);
   });
 
@@ -138,6 +143,50 @@ describe('sessions', () => {
     await two.post('/api/auth/register').send({ ...person, email: 'other@example.com' });
     expect((await one.get('/api/me')).body.email).toBe(person.email);
     expect((await two.get('/api/me')).body.email).toBe('other@example.com');
+  });
+});
+
+describe('settings', () => {
+  it('changes the name on its own, and refuses an empty one', async () => {
+    const agent = request.agent(makeApp());
+    await agent.post('/api/auth/register').send(person).expect(201);
+    const res = await agent.patch('/api/me').send({ name: ' New Name ' }).expect(200);
+    expect(res.body).toMatchObject({ name: 'New Name', email: person.email, startingBalance: 0 });
+    await agent.patch('/api/me').send({ name: ' ' }).expect(400);
+    await agent.patch('/api/me').send({ email: 'other@example.com' }).expect(400);
+    await agent.patch('/api/me').send({ passwordHash: 'x' }).expect(400);
+  });
+
+  it('changes the password and signs out other devices only', async () => {
+    const app = makeApp();
+    const [here, elsewhere, other] = [0, 1, 2].map(() => request.agent(app));
+    await here.post('/api/auth/register').send(person).expect(201);
+    const { email, password } = person;
+    await elsewhere.post('/api/auth/login').send({ email, password }).expect(200);
+    await other
+      .post('/api/auth/register')
+      .send({ ...person, email: 'other@example.com' })
+      .expect(201);
+    const change = { currentPassword: password, newPassword: 'another long one' };
+    await here.put('/api/me/password').send(change).expect(204);
+    await here.get('/api/me').expect(200);
+    await elsewhere.get('/api/me').expect(401);
+    await other.get('/api/me').expect(200);
+    await elsewhere.post('/api/auth/login').send({ email, password }).expect(401);
+    const login = { email, password: change.newPassword };
+    await elsewhere.post('/api/auth/login').send(login).expect(200);
+  });
+
+  it('needs the current password, a long enough new one, and limits guesses', async () => {
+    const agent = request.agent(makeApp({ maxFailedAttempts: 2 }));
+    await agent.post('/api/auth/register').send(person).expect(201);
+    const attempt = (currentPassword, newPassword) =>
+      agent.put('/api/me/password').send({ currentPassword, newPassword });
+    const wrong = await attempt('not the password', 'another long one').expect(400);
+    expect(Object.keys(wrong.body.error.fields)).toEqual(['currentPassword']);
+    const short = await attempt(person.password, 'short').expect(400);
+    expect(Object.keys(short.body.error.fields)).toEqual(['newPassword']);
+    await attempt(person.password, 'another long one').expect(429);
   });
 });
 

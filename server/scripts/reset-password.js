@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
 import { connectDatabase } from '../src/database.js';
 import { User } from '../src/modules/auth/models.js';
 import { newPassword } from '../src/modules/auth/schemas.js';
-import { hashPassword } from '../src/modules/auth/service.js';
+import { endSessions, hashPassword } from '../src/modules/auth/service.js';
 
 async function resetPassword(email) {
   if (!email) throw new Error('Add the account email to the command.');
@@ -24,7 +24,7 @@ async function resetPassword(email) {
 
   user.passwordHash = await hashPassword(result.data);
   await user.save();
-  await mongoose.connection.collection('sessions').deleteMany({ 'session.userId': user.id });
+  await endSessions(user.id);
   console.log('Password changed. Log in again with the new password.');
 }
 

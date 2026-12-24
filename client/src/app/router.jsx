@@ -1,13 +1,27 @@
-import { createBrowserRouter, useNavigate } from 'react-router';
+import { createBrowserRouter, Navigate, useNavigate } from 'react-router';
 import { ErrorScreen } from '../components/StatusScreen.jsx';
 import { SignedInOnly, SignedOutOnly } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { RegisterPage } from '../features/auth/RegisterPage.jsx';
 import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
+import { EntertainmentPage } from '../features/entertainment/EntertainmentPage.jsx';
+import { ItemPage as EntertainmentItemPage } from '../features/entertainment/ItemPage.jsx';
+import { BudgetsPage } from '../features/finance/BudgetsPage.jsx';
+import { FinanceLayout } from '../features/finance/FinanceLayout.jsx';
+import { OverviewPage } from '../features/finance/OverviewPage.jsx';
+import { SavingsPage } from '../features/finance/SavingsPage.jsx';
+import { TransactionsPage } from '../features/finance/TransactionsPage.jsx';
 import { ItemPage } from '../features/learning/ItemPage.jsx';
 import { LearningLayout } from '../features/learning/LearningLayout.jsx';
 import { LibraryPage } from '../features/learning/LibraryPage.jsx';
 import { TimePage } from '../features/learning/TimePage.jsx';
+import { ActivitiesPage } from '../features/lifestyle/ActivitiesPage.jsx';
+import { CheckInPage } from '../features/lifestyle/CheckInPage.jsx';
+import { JournalPage } from '../features/lifestyle/JournalPage.jsx';
+import { LifestyleLayout } from '../features/lifestyle/LifestyleLayout.jsx';
+import { CategoriesPage } from '../features/settings/CategoriesPage.jsx';
+import { GeneralPage } from '../features/settings/GeneralPage.jsx';
+import { SettingsLayout } from '../features/settings/SettingsLayout.jsx';
 import { GoalsPage } from '../features/tasks/GoalsPage.jsx';
 import { HabitsPage } from '../features/tasks/HabitsPage.jsx';
 import { TasksLayout } from '../features/tasks/TasksLayout.jsx';
@@ -75,6 +89,39 @@ export const router = createBrowserRouter([
                 ],
               },
               { path: '/learning/items/:id', element: <ItemPage /> },
+              {
+                path: '/finance',
+                element: <FinanceLayout />,
+                children: [
+                  { index: true, element: <OverviewPage /> },
+                  { path: 'transactions', element: <TransactionsPage /> },
+                  { path: 'budgets', element: <BudgetsPage /> },
+                  { path: 'savings', element: <SavingsPage /> },
+                ],
+              },
+              {
+                path: '/finance/categories',
+                element: <Navigate to="/settings/categories" replace />,
+              },
+              {
+                path: '/lifestyle',
+                element: <LifestyleLayout />,
+                children: [
+                  { index: true, element: <CheckInPage /> },
+                  { path: 'activities', element: <ActivitiesPage /> },
+                  { path: 'journal', element: <JournalPage /> },
+                ],
+              },
+              { path: '/entertainment', element: <EntertainmentPage /> },
+              { path: '/entertainment/items/:id', element: <EntertainmentItemPage /> },
+              {
+                path: '/settings',
+                element: <SettingsLayout />,
+                children: [
+                  { index: true, element: <GeneralPage /> },
+                  { path: 'categories', element: <CategoriesPage /> },
+                ],
+              },
               ...areas
                 .filter((area) => area.empty)
                 .map((area) => ({ path: area.path, element: <AreaPlaceholder area={area} /> })),

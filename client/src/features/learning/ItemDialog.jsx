@@ -1,30 +1,47 @@
 import { useState } from 'react';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
-import { kinds, statuses } from './kinds.js';
+import { measureOf, measures, statuses, useKinds } from './kinds.js';
+import { ProgressFields } from './ProgressFields.jsx';
 import { useDeleteItem, useSaveItem } from './queries.js';
 
 /** Adds something to learn, or edits the item given. */
 export function ItemDialog({ item, type: firstType = 'book', onClose, onDeleted }) {
+  const { kindOf, kindChoices } = useKinds();
   const [type, setType] = useState(item?.type ?? firstType);
+  const [chosenMeasure, setChosenMeasure] = useState(item?.measure);
+  const [total, setTotal] = useState(item?.total ?? null);
+  const [completed, setCompleted] = useState(item?.completed ?? 0);
   const remove = useDeleteItem(item);
-  const kind = kinds[type];
+  const kind = kindOf(type);
+  const measure = measureOf({ type, measure: chosenMeasure });
+
+  /** Changes the type or measure. Figures only carry over if they still count the same thing. */
+  function change(next) {
+    if (measureOf(next) !== measure) {
+      const isOriginal = item && measureOf(next) === measureOf(item);
+      setTotal(isOriginal ? item.total : null);
+      setCompleted(isOriginal ? item.completed : 0);
+    }
+    setType(next.type);
+    setChosenMeasure(next.measure);
+  }
   const hasHistory = item && item.sessionCount + item.noteCount > 0;
 
   function readForm(data) {
     const { title, creator = '', status, progress = '' } = Object.fromEntries(data);
-    return {
-      type,
-      title,
-      creator,
-      status,
-      progress: progress === '' ? null : Number(progress),
-    };
+    const values = { type, title, creator, status };
+    if (!measure) return { ...values, progress: null, total: null, completed: 0 };
+    if (measure === 'percent') {
+      const percent = progress === '' ? null : Number(progress);
+      return { ...values, measure, progress: percent, total: null, completed: 0 };
+    }
+    return { ...values, measure, total, completed: total === null ? 0 : (completed ?? 0) };
   }
 
   return (
     <FormDialog
-      title={item ? `Edit ${kinds[item.type].label.toLowerCase()}` : 'Add to your library'}
+      title={item ? `Edit ${kindOf(item.type).label.toLowerCase()}` : 'Add to your library'}
       mutation={useSaveItem(item)}
       readForm={readForm}
       onClose={onClose}
@@ -50,10 +67,11 @@ export function ItemDialog({ item, type: firstType = 'book', onClose, onDeleted 
               as="select"
               label="Type"
               value={type}
-              onChange={(event) => setType(event.target.value)}
+              onChange={(event) => change({ type: event.target.value, measure: chosenMeasure })}
+              hint="Add your own in Settings."
               error={errors.type}
             >
-              {Object.entries(kinds).map(([value, { label }]) => (
+              {kindChoices(item?.type).map(([value, { label }]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -81,7 +99,32 @@ export function ItemDialog({ item, type: firstType = 'book', onClose, onDeleted 
               error={errors.creator}
             />
           )}
-          {kind.finite && (
+          {kind.measures?.length > 1 && (
+            <Field
+              as="select"
+              label="Track progress by"
+              value={measure}
+              onChange={(event) => change({ type, measure: event.target.value })}
+              error={errors.measure}
+            >
+              {kind.measures.map((value) => (
+                <option key={value} value={value}>
+                  {measures[value].name}
+                </option>
+              ))}
+            </Field>
+          )}
+          {measure && measure !== 'percent' && (
+            <ProgressFields
+              measure={measure}
+              total={total}
+              completed={completed}
+              onTotal={setTotal}
+              onCompleted={setCompleted}
+              errors={errors}
+            />
+          )}
+          {measure === 'percent' && (
             <Field
               label="Progress, in percent (optional)"
               name="progress"

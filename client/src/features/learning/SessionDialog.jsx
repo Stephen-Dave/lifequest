@@ -1,17 +1,38 @@
+import { useState } from 'react';
+import { DurationField } from '../../components/DurationField.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormDialog } from '../../components/FormDialog.jsx';
-import { statuses } from './kinds.js';
+import { describeProgress, measureOf, measures, statuses } from './kinds.js';
 import { useDeleteSession, useItems, useSaveSession } from './queries.js';
 
-function readForm(data) {
-  const { itemId, date, minutes, note } = Object.fromEntries(data);
-  return { itemId, date, minutes: Number(minutes), note };
-}
-
 /** Records time, or edits the session given. `itemId` is chosen to begin with. */
-export function SessionDialog({ session, itemId, today, onClose }) {
+export function SessionDialog({ session, itemId: firstItemId, today, onClose }) {
   const { data: items = [] } = useItems();
   const remove = useDeleteSession(session);
+  const [chosenId, setChosenId] = useState(session?.itemId ?? firstItemId);
+  const [minutes, setMinutes] = useState(session?.minutes ?? '');
+  // How far the item has got, once typed. Until then it is worked out below.
+  const [reached, setReached] = useState(undefined);
+
+  const itemId = chosenId ?? items[0]?.id ?? '';
+  const item = items.find(({ id }) => id === itemId);
+  const tracksPosition = !session && Boolean(item?.total) && item.status !== 'done';
+  const isTime = tracksPosition && measureOf(item) === 'time';
+  // Half an hour of a podcast moves it on by half an hour, unless told otherwise.
+  const completed =
+    reached !== undefined || !isTime
+      ? (reached ?? null)
+      : Math.min(item.total, item.completed + (Math.trunc(minutes) || 0));
+
+  function readForm(data) {
+    const values = {
+      itemId,
+      date: data.get('date'),
+      minutes: Number(minutes),
+      note: data.get('note'),
+    };
+    return tracksPosition && completed !== null ? { ...values, completed } : values;
+  }
 
   return (
     <FormDialog
@@ -24,22 +45,23 @@ export function SessionDialog({ session, itemId, today, onClose }) {
       {(errors) => (
         <>
           <Field
-            // The items can arrive after the dialog opens, so the choice is applied again then.
-            key={items.length}
             as="select"
             label="What did you work on?"
-            name="itemId"
-            defaultValue={session?.itemId ?? itemId ?? items[0]?.id}
+            value={itemId}
+            onChange={(event) => {
+              setChosenId(event.target.value);
+              setReached(undefined);
+            }}
             error={errors.itemId}
           >
             {Object.entries(statuses).map(([status, label]) => {
-              const choices = items.filter((item) => item.status === status);
+              const choices = items.filter((choice) => choice.status === status);
               return (
                 choices.length > 0 && (
                   <optgroup key={status} label={label}>
-                    {choices.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.title}
+                    {choices.map(({ id, title }) => (
+                      <option key={id} value={id}>
+                        {title}
                       </option>
                     ))}
                   </optgroup>
@@ -55,7 +77,8 @@ export function SessionDialog({ session, itemId, today, onClose }) {
               inputMode="numeric"
               min={1}
               max={1440}
-              defaultValue={session?.minutes}
+              value={minutes}
+              onChange={(event) => setMinutes(event.target.value)}
               autoFocus={!session}
               error={errors.minutes}
             />
@@ -68,6 +91,31 @@ export function SessionDialog({ session, itemId, today, onClose }) {
               error={errors.date}
             />
           </div>
+          {isTime && (
+            <DurationField
+              label="Reached so far"
+              value={completed}
+              onChange={setReached}
+              hint="Moves on with the minutes you log. Change it if you skipped or replayed some."
+              error={errors.completed}
+            />
+          )}
+          {tracksPosition && !isTime && (
+            <Field
+              label={`${measures[measureOf(item)].completedLabel} (optional)`}
+              name="completed"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={item.total}
+              value={reached ?? ''}
+              onChange={(event) =>
+                setReached(event.target.value === '' ? null : Number(event.target.value))
+              }
+              hint={`So far: ${describeProgress(item)}.`}
+              error={errors.completed}
+            />
+          )}
           <Field
             as="textarea"
             label="What did you do? (optional)"

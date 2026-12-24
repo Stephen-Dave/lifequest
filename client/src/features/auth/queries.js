@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api.js';
+import { useChange } from '../../lib/changes.js';
 
 const userKey = ['me'];
 
@@ -41,3 +42,8 @@ export function useLogout() {
     },
   });
 }
+
+export const useSaveProfile = () =>
+  useChange((body) => api('/me', { method: 'PATCH', body }), userKey[0]);
+export const useChangePassword = () =>
+  useMutation({ mutationFn: (body) => api('/me/password', { method: 'PUT', body }) });

@@ -1,12 +1,11 @@
 import { Router } from 'express';
+import { createNoteSchema, updateNoteSchema } from '../../lib/notes.js';
 import { checkId, parse, validateBody } from '../../middleware/validate.js';
 import {
   createItemSchema,
-  createNoteSchema,
   createSessionSchema,
   listSessionsSchema,
   updateItemSchema,
-  updateNoteSchema,
   updateSessionSchema,
 } from './schemas.js';
 import * as learning from './service.js';

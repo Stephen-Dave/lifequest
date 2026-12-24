@@ -6,15 +6,20 @@ import { Card } from '../../components/Card.jsx';
 import { CheckCircle } from '../../components/CheckCircle.jsx';
 import { FormError } from '../../components/FormError.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
-import { ProgressBar } from '../../components/ProgressBar.jsx';
 import { QueryStatus } from '../../components/QueryStatus.jsx';
 import { WeekBars } from '../../components/WeekBars.jsx';
 import { api } from '../../lib/api.js';
 import { formatDay, useToday } from '../../lib/dates.js';
 import { formatMinutes } from '../../lib/minutes.js';
+import { formatKsh } from '../../lib/money.js';
 import { useUser } from '../auth/queries.js';
+import { PartsProgress } from '../entertainment/PartsProgress.jsx';
+import { TransactionDialog } from '../finance/TransactionDialog.jsx';
+import { ItemProgress } from '../learning/ItemProgress.jsx';
 import { SessionDialog } from '../learning/SessionDialog.jsx';
 import { showsProgress } from '../learning/kinds.js';
+import { useSaveDay } from '../lifestyle/queries.js';
+import { ScalePicker } from '../lifestyle/ScalePicker.jsx';
 import { GoalDialog } from '../tasks/GoalDialog.jsx';
 import { GoalProgress } from '../tasks/GoalProgress.jsx';
 import { HabitDialog } from '../tasks/HabitDialog.jsx';
@@ -26,6 +31,7 @@ import { ProgressRing } from './ProgressRing.jsx';
 
 const GOALS_SHOWN = 4;
 const LEARNING_SHOWN = 3;
+const ENTERTAINMENT_SHOWN = 3;
 
 function greeting() {
   const hour = new Date().getHours();
@@ -125,12 +131,7 @@ function LearningCard({ learning, onLog }) {
                 {item.title}
               </Link>
               {showsProgress(item) ? (
-                <ProgressBar
-                  label={`Progress for ${item.title}`}
-                  text={`${formatMinutes(item.totalMinutes)} so far`}
-                  value={item.progress}
-                  barClass="bg-area-learning"
-                />
+                <ItemProgress item={item} />
               ) : (
                 <p className="text-sm text-muted">{formatMinutes(item.totalMinutes)} so far</p>
               )}
@@ -138,6 +139,90 @@ function LearningCard({ learning, onLog }) {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** Mood and energy save as soon as they are tapped. The rest is on the Lifestyle page. */
+function CheckInCard({ checkIn }) {
+  const save = useSaveDay(checkIn.date);
+  const shown = save.isPending ? { ...checkIn, ...save.variables } : checkIn;
+  return (
+    <div className="space-y-4 px-2 py-3">
+      {['mood', 'energy'].map((scale) => (
+        <ScalePicker
+          key={scale}
+          scale={scale}
+          value={shown[scale]}
+          disabled={save.isPending}
+          onChange={(value) => save.mutate({ [scale]: value })}
+        />
+      ))}
+      <FormError error={save.error} />
+    </div>
+  );
+}
+
+function EntertainmentCard({ entertainment }) {
+  const navigate = useNavigate();
+  const { active, plannedCount } = entertainment;
+  if (active.length === 0) {
+    return (
+      <EmptyNote actionLabel="Open Entertainment" onAction={() => navigate('/entertainment')}>
+        {plannedCount > 0
+          ? `Nothing on the go. ${plannedCount} on your list to choose from.`
+          : 'Nothing on the go. Add something to look forward to.'}
+      </EmptyNote>
+    );
+  }
+  return (
+    <ul className="space-y-4 px-2 py-3">
+      {active.slice(0, ENTERTAINMENT_SHOWN).map((item) => (
+        <li key={item.id}>
+          <Link
+            to={`/entertainment/items/${item.id}`}
+            className="font-semibold wrap-anywhere hover:underline"
+          >
+            {item.title}
+          </Link>
+          <PartsProgress item={item} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function FinanceCard({ finance, onAdd }) {
+  if (!finance.hasRecords && finance.startingBalance === 0) {
+    return (
+      <EmptyNote actionLabel="Add a transaction" onAction={onAdd}>
+        Keep your own record of money in and out.
+      </EmptyNote>
+    );
+  }
+  return (
+    <div className="px-2 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="min-w-0">
+          <span className="block font-display text-xl leading-tight font-semibold wrap-anywhere">
+            {formatKsh(finance.balance)}
+          </span>
+          <span className="text-sm text-muted">available, based on your records</span>
+        </p>
+        <Button variant="quiet" onClick={onAdd}>
+          Add transaction
+        </Button>
+      </div>
+      <dl className="mt-4 space-y-1 text-sm">
+        <div className="flex justify-between gap-4">
+          <dt className="text-muted">In this month</dt>
+          <dd className="font-semibold">{formatKsh(finance.income)}</dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt className="text-muted">Out this month</dt>
+          <dd className="font-semibold">{formatKsh(finance.expenses)}</dd>
+        </div>
+      </dl>
     </div>
   );
 }
@@ -152,10 +237,10 @@ const toHabitBars = (week) =>
   }));
 
 function Day({ data, today }) {
-  // What is open in a dialog: { task }, or { add: 'task' | 'habit' | 'goal' | 'session' }.
+  // What is open in a dialog: { task }, or { add: 'task' | 'habit' | 'goal' | 'session' | 'transaction' }.
   const [open, setOpen] = useState({});
   const close = () => setOpen({});
-  const { tasks, habits, goals, learning } = data;
+  const { tasks, habits, goals, learning, finance, checkIn, entertainment } = data;
 
   const goalTitles = new Map(goals.map((goal) => [goal.id, goal.title]));
   const renderTask = (task) => (
@@ -194,6 +279,12 @@ function Day({ data, today }) {
             </EmptyNote>
           )}
         </Section>
+        <Section title="Check-in" to="/lifestyle">
+          <CheckInCard checkIn={checkIn} />
+        </Section>
+        <Section title="Entertainment" to="/entertainment">
+          <EntertainmentCard entertainment={entertainment} />
+        </Section>
       </div>
 
       <div className="min-w-0 space-y-6">
@@ -223,6 +314,9 @@ function Day({ data, today }) {
         <Section title="Learning" to="/learning">
           <LearningCard learning={learning} onLog={() => setOpen({ add: 'session' })} />
         </Section>
+        <Section title="Finance" to="/finance">
+          <FinanceCard finance={finance} onAdd={() => setOpen({ add: 'transaction' })} />
+        </Section>
         {hasPlannedWeek && (
           <Section title="Habits, last seven days">
             <div className="px-2 py-3">
@@ -237,6 +331,7 @@ function Day({ data, today }) {
       )}
       {open.add === 'habit' && <HabitDialog today={today} onClose={close} />}
       {open.add === 'goal' && <GoalDialog onClose={close} />}
+      {open.add === 'transaction' && <TransactionDialog today={today} onClose={close} />}
       {open.add === 'session' && <SessionDialog today={today} onClose={close} />}
     </div>
   );
