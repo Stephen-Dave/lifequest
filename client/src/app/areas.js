@@ -22,8 +22,6 @@ export const areas = [
     icon: BookOpen,
     text: 'text-area-learning',
     bar: 'bg-area-learning',
-    emptyTitle: 'A home for what you are learning',
-    empty: 'Books, courses, skills and music practice will be tracked here.',
   },
   {
     path: '/finance',

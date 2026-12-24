@@ -1,4 +1,4 @@
-import { format, parseISO, subDays } from 'date-fns';
+import { addDays, format, parseISO, subDays } from 'date-fns';
 import { useEffect, useState } from 'react';
 
 /** Today on this device, as YYYY-MM-DD. */
@@ -25,6 +25,7 @@ export const daysUntil = (today, count) =>
     format(subDays(parseISO(today), count - 1 - i), 'yyyy-MM-dd'),
   );
 
+export const plusDays = (day, count) => format(addDays(parseISO(day), count), 'yyyy-MM-dd');
 export const weekdayOf = (day) => parseISO(day).getDay();
 export const formatDay = (day, pattern = 'EEE d MMM') => format(parseISO(day), pattern);
 

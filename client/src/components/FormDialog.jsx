@@ -1,13 +1,49 @@
-import { X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { Trash2, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from './Button.jsx';
 import { FormError } from './FormError.jsx';
 
+/** Deletes the record being edited. With a `warning`, it asks before going ahead. */
+function DeleteButton({ mutation, warning, onDeleted }) {
+  const [isAsking, setIsAsking] = useState(false);
+  const { error, isPending, mutate } = mutation;
+  return (
+    <div>
+      {isAsking && (
+        <p role="alert" className="mb-2 text-sm">
+          {warning}
+        </p>
+      )}
+      <Button
+        variant="quiet"
+        disabled={isPending}
+        onClick={() =>
+          warning && !isAsking ? setIsAsking(true) : mutate(undefined, { onSuccess: onDeleted })
+        }
+      >
+        <Trash2 aria-hidden className="size-4" />
+        {isAsking ? 'Delete anyway' : 'Delete'}
+      </Button>
+      <FormError error={error} />
+    </div>
+  );
+}
+
 /**
  * A form in a dialog. Render it to open it, and stop rendering it in `onClose`.
+ * `removal` adds a Delete button: `{ mutation, warning, onDeleted }`, the last two optional.
  * `children` receives the field errors. `readForm` turns FormData into the request body.
  */
-export function FormDialog({ title, mutation, readForm, onClose, onSaved, extraAction, children }) {
+export function FormDialog({
+  title,
+  mutation,
+  readForm,
+  onClose,
+  onSaved,
+  removal,
+  extraAction,
+  children,
+}) {
   const dialog = useRef(null);
   const { error, isPending, mutate } = mutation;
 
@@ -47,10 +83,11 @@ export function FormDialog({ title, mutation, readForm, onClose, onSaved, extraA
         </div>
         {children(error?.fields ?? {})}
         <FormError error={error} />
-        <div className="flex flex-wrap justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <Button type="submit" disabled={isPending} className="order-last ml-auto">
             {isPending ? 'Saving…' : 'Save'}
           </Button>
+          {removal && <DeleteButton onDeleted={onClose} {...removal} />}
           {extraAction}
         </div>
       </form>

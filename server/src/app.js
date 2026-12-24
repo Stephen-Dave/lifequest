@@ -8,6 +8,7 @@ import { authRoutes } from './modules/auth/routes.js';
 import { dashboardRoutes } from './modules/dashboard/routes.js';
 import { goalsRoutes } from './modules/goals/routes.js';
 import { habitsRoutes } from './modules/habits/routes.js';
+import { learningRoutes } from './modules/learning/routes.js';
 import { tasksRoutes } from './modules/tasks/routes.js';
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
@@ -53,6 +54,7 @@ export function createApp({ config, mongoClient, maxFailedAttempts }) {
   app.use('/api/tasks', requireUser, tasksRoutes());
   app.use('/api/habits', requireUser, habitsRoutes());
   app.use('/api/goals', requireUser, goalsRoutes());
+  app.use('/api/learning', requireUser, learningRoutes());
   app.use('/api/dashboard', requireUser, dashboardRoutes());
 
   app.use(notFound);
